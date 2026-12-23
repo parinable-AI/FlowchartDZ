@@ -1,0 +1,667 @@
+* {
+    box-sizing: border-box;
+}
+:root {
+  --navy: #172554;
+  --blue: #2563eb;
+  --pale: #eff6ff;
+  --line: #dbe3ef;
+  --text: #172033;
+  --muted: #718096;
+  --panel: #ffffff;
+  --bg: #f3f6fb;
+}
+body {
+  margin: 0; font-family: Tahoma, Arial, sans-serif; color: var(--text);
+  background: var(--bg); min-width: 900px; height: 100vh; overflow: hidden;
+}
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+.topbar {
+  height: 72px; background: var(--navy); color: white; display: flex;
+  align-items: center; justify-content: space-between; padding: 0 22px;
+  box-shadow: 0 2px 10px #0f172a22;
+}
+.brand { display: flex; align-items: center; gap: 11px; }
+.brand-mark {
+  width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px;
+  color: var(--navy); background: #facc15; font-size: 25px; font-weight: bold;
+}
+.brand h1 { font-size: 19px; margin: 0 0 3px; direction: ltr; text-align: right; }
+.brand small { color: #cbd5e1; font-size: 11px; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.project-name {
+  width: 150px; border: 1px solid #ffffff55; color: white; background: #ffffff15;
+  border-radius: 7px; padding: 8px 10px; outline: none;
+}
+.btn { border: 0; border-radius: 7px; padding: 9px 13px; font-size: 12px; font-weight: bold; }
+.btn-primary { background: #facc15; color: #172554; }
+.btn-light { background: #e8eef8; color: #1e293b; }
+.btn-small { padding: 6px 10px; }
+.workspace { display: grid; grid-template-columns: 220px minmax(400px, 1fr) 230px; height: calc(100vh - 72px); }
+.sidebar, .properties { background: var(--panel); padding: 18px 14px; overflow-y: auto; }
+.sidebar { border-left: 1px solid var(--line); }
+.properties { border-right: 1px solid var(--line); }
+.sidebar h2, .properties h2 { font-size: 14px; margin: 2px 0 12px; color: var(--navy); }
+.side-hint { font-size: 11px; color: var(--muted); line-height: 1.7; margin: 0 0 14px; }
+.shape-button, .tool-button {
+  width: 100%; min-height: 43px; border: 1px solid var(--line); border-radius: 8px;
+  background: #fff; display: flex; align-items: center; gap: 12px; padding: 8px 10px;
+  margin-bottom: 8px; text-align: right; font-size: 12px; color: #273449;
+}
+.shape-button:hover, .tool-button:hover { background: var(--pale); border-color: #93c5fd; }
+.shape-icon { width: 35px; height: 23px; display: inline-block; border: 2px solid #2563eb; background: #eff6ff; flex: 0 0 auto; }
+.shape-icon.terminator { border-radius: 20px; }
+.shape-icon.process { border-radius: 2px; }
+.shape-icon.input { transform: skew(-20deg); }
+.shape-icon.decision { width: 19px; height: 19px; transform: rotate(45deg); margin: 0 8px; }
+.sidebar-divider { height: 1px; background: var(--line); margin: 18px 0; }
+.tool-button { justify-content: center; }
+.tool-button.active { background: #dbeafe; border-color: #2563eb; color: #1d4ed8; }
+.tool-button.danger { color: #b91c1c; }
+.sidebar-note { margin-top: 20px; background: #fffbeb; border: 1px solid #fde68a; padding: 11px; border-radius: 8px; font-size: 11px; line-height: 1.7; }
+.sidebar-note p { margin: 5px 0 0; color: #854d0e; }
+.editor { min-width: 0; display: flex; flex-direction: column; }
+.editor-toolbar { height: 53px; flex: 0 0 auto; background: #fff; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; padding: 0 16px; }
+.toolbar-title { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.toolbar-title span { color: var(--muted); font-size: 11px; }
+.toolbar-actions { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #475569; }
+.icon-btn { width: 27px; height: 27px; border: 1px solid var(--line); background: #fff; border-radius: 6px; font-size: 17px; }
+.canvas-viewport { flex: 1; overflow: auto; padding: 22px; background-color: #e9eef6; }
+.canvas {
+  position: relative; width: 1600px; height: 1100px; transform-origin: top right;
+  background-color: #fff; background-image: radial-gradient(#cbd5e1 0.8px, transparent 0.8px);
+  background-size: 20px 20px; box-shadow: 0 2px 12px #0f172a12; border: 1px solid #d7dfeb;
+}
+.connections { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.connection-line { fill: none; stroke: #334155; stroke-width: 2; marker-end: url(#arrowhead); }
+.node {
+  position: absolute; width: 150px; min-height: 62px; display: grid; place-items: center;
+  padding: 10px 13px; text-align: center; color: #172554; background: #eff6ff;
+  border: 2px solid #2563eb; cursor: move; user-select: none; z-index: 2;
+  white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.4;
+}
+.node.start { border-radius: 40px; background: #ecfdf5; border-color: #059669; }
+.node.process { border-radius: 4px; }
+.node.input { clip-path: polygon(13% 0,100% 0,87% 100%,0 100%); background: #fff7ed; border-color: #ea580c; }
+.node.decision {
+  width: 120px; height: 90px; min-height: 90px; padding: 12px 20px;
+  border-color: #7c3aed; background: #f5f3ff; clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+.node.selected { outline: 3px solid #f59e0b; outline-offset: 3px; z-index: 3; }
+.node.connect-first { outline: 3px dashed #16a34a; outline-offset: 4px; }
+.empty-hint {
+  position: absolute; top: 38%; left: 50%; transform: translate(-50%,-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: #94a3b8; pointer-events: none; text-align: center;
+}
+.empty-hint strong { font-size: 15px; color: #64748b; }
+.empty-hint span { font-size: 12px; }
+.empty-symbol { font-size: 42px; color: #cbd5e1; }
+.editor-footer { height: 34px; flex: 0 0 auto; background: #fff; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; padding: 0 14px; color: #64748b; font-size: 10px; }
+.properties-empty { color: #94a3b8; font-size: 12px; line-height: 1.8; padding: 12px 4px; }
+.properties-form { display: flex; flex-direction: column; gap: 8px; }
+.properties-form label { font-size: 11px; color: #475569; font-weight: bold; margin-top: 8px; }
+.properties-form textarea, .properties-form input { width: 100%; border: 1px solid var(--line); border-radius: 7px; padding: 9px; font-size: 12px; outline-color: #93c5fd; resize: vertical; }
+.property-help { font-size: 10px; color: #94a3b8; line-height: 1.7; }
+.hidden { display: none !important; }
+@media (max-width: 1100px) {
+  .workspace { grid-template-columns: 190px minmax(350px, 1fr) 190px; }
+  .topbar { padding: 0 12px; }
+  .project-name { width: 115px; }
+}
+
+
+/* سلوك قريب من LARP: نقطة إدراج على كل رابط */
+.shape-button { cursor: grab; }
+.shape-button:active { cursor: grabbing; }
+.insert-point {
+  position: absolute; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; border: 3px solid #2563eb; z-index: 5;
+  transform: translate(-50%, -50%); cursor: copy;
+  box-shadow: 0 1px 5px #0f172a33;
+}
+.insert-point::after {
+  content: "+"; position: absolute; inset: -1px 0 0; display: grid;
+  place-items: center; color: #2563eb; font-size: 12px; font-weight: bold;
+}
+.insert-point.drop-ready { width: 25px; height: 25px; background: #dcfce7; border-color: #16a34a; }
+.insert-point.drop-ready::after { color: #15803d; }
+.canvas.drag-over { background-color: #f0fdf4; }
+.shape-button.dragging { opacity: .45; }
+
+
+/* أدوات التنفيذ ونافذة النتائج */
+.btn-run { background: #15803d; color: #fff; border: 0; border-radius: 7px; padding: 6px 12px; font-weight: 700; }
+.btn-run:hover { background: #166534; }
+.results-panel { flex: 0 0 142px; background: #fff; border-top: 1px solid var(--line); display: flex; flex-direction: column; min-height: 110px; }
+.results-heading { display: flex; justify-content: space-between; align-items: center; padding: 7px 13px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; }
+.execution-output { overflow: auto; padding: 7px 13px; font-family: Consolas, monospace; font-size: 12px; direction: rtl; }
+.output-placeholder { color: #94a3b8; font-family: inherit; }
+.output-line { padding: 3px 0; color: #334155; }
+.output-line.current { color: #1d4ed8; font-weight: 700; }
+.output-line.variable { color: #0369a1; }
+.output-line.result { color: #15803d; font-weight: 700; }
+.output-line.decision-result { color: #7c3aed; }
+.output-line.success { color: #15803d; font-weight: 700; }
+.output-line.error { color: #b91c1c; font-weight: 700; }
+.output-line.system { color: #64748b; }
+.node.executing { outline: 4px solid #f59e0b; outline-offset: 4px; box-shadow: 0 0 0 7px #fef3c7; }
+.node.visited { border-style: dashed; }
+.branch-label { font-size: 13px; font-weight: bold; fill: #7c3aed; }
+@media (max-height: 700px) {
+  .results-panel { flex-basis: 110px; }
+}
+/* زر إيقاف التنفيذ */
+.btn-stop {
+    background: #dc2626;
+    color: white;
+    border: 1px solid #b91c1c;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+.btn-stop:hover {
+    background: #b91c1c;
+}
+
+/* ضبط ارتفاع مساحة العمل */
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.workspace {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.editor {
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* مساحة الرسم */
+.canvas-viewport {
+    flex: 1 1 0;
+    min-height: 100px;
+    overflow: auto;
+}
+
+/* لوحة النتائج */
+.results-panel {
+    flex: 0 0 150px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.results-heading {
+    flex: 0 0 auto;
+}
+
+.execution-output {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* التذييل */
+.editor-footer {
+    flex: 0 0 34px;
+}
+
+/* الشاشات ذات الارتفاع الصغير */
+@media (max-height: 700px) {
+    .results-panel {
+        flex-basis: 115px;
+    }
+
+    .editor-toolbar {
+        height: 45px;
+    }
+
+    .sidebar,
+    .properties {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+}
+
+
+/* إصلاح ظهور اللوحة الجانبية اليمنى */
+.workspace {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr) 230px;
+    width: 100%;
+    min-width: 0;
+    height: calc(100vh - 72px);
+    overflow: hidden;
+    direction: rtl;
+    align-items: stretch;
+}
+
+.sidebar {
+    grid-column: 1;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 25px;
+}
+
+.editor {
+    grid-column: 2;
+    min-width: 0;
+}
+
+.properties {
+    grid-column: 3;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* عند صغر عرض الشاشة */
+@media (max-width: 1100px) {
+    .workspace {
+        grid-template-columns: 190px minmax(0, 1fr) 190px;
+    }
+}
+
+
+/* مخارج شكل القرار */
+.decision-port {
+    position: absolute;
+    width: 28px;
+    height: 24px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.decision-port-dot {
+    width: 15px;
+    height: 15px;
+    border: 3px solid;
+    border-radius: 50%;
+    background: white;
+    cursor: crosshair;
+    transition: transform 0.15s, background 0.15s;
+}
+
+.decision-port:hover .decision-port-dot {
+    transform: scale(1.35);
+    background: #dbeafe;
+}
+
+.decision-port-label {
+    position: absolute;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+    top: -17px;
+}
+
+.decision-port:first-child .decision-port-label {
+    left: -8px;
+}
+
+.decision-port:last-child .decision-port-label {
+    right: -8px;
+}
+
+/* شكل POUR في قائمة الأشكال */
+.shape-icon.for {
+    width: 35px;
+    height: 25px;
+    border: 2px solid #ea580c;
+    background: #fff7ed;
+    transform: skew(-18deg);
+    border-radius: 4px;
+}
+
+/* شكل POUR داخل مساحة الرسم */
+.node.for {
+    width: 160px;
+    height: 85px;
+    min-height: 85px;
+    background: #fff7ed;
+    border: 2px solid #ea580c;
+    border-radius: 12px;
+    color: #9a3412;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: pre-line;
+}
+
+/* نافذة إعداد POUR */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-overlay.hidden {
+    display: none;
+}
+
+.modal-box {
+    width: 380px;
+    max-width: 100%;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 15px 45px rgba(0,0,0,.2);
+    overflow: hidden;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: #fff7ed;
+    border-bottom: 1px solid #fed7aa;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 18px;
+    color: #9a3412;
+}
+
+.modal-close {
+    border: none;
+    background: transparent;
+    font-size: 26px;
+    cursor: pointer;
+    color: #64748b;
+}
+
+.modal-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.modal-body label {
+    font-weight: bold;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.modal-body input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 15px 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* نقاط ربط POUR */
+.for-port {
+    z-index: 25;
+}
+
+.for-port .decision-port-label {
+    font-size: 10px;
+    top: -22px;
+}
+
+/* ==================================
+   تكبير مساحة العمل
+================================== */
+
+/* تقليل ارتفاع رأس البرنامج */
+.topbar {
+    height: 54px;
+    padding: 0 12px;
+}
+
+/* تصغير شعار البرنامج */
+.brand-mark {
+    width: 35px;
+    height: 35px;
+    font-size: 21px;
+}
+
+.brand h1 {
+    font-size: 17px;
+}
+
+/* توسيع مساحة الرسم وتقليل اللوحات الجانبية */
+.workspace {
+    display: grid;
+    grid-template-columns: 165px minmax(0, 1fr) 160px;
+    width: 100%;
+    height: calc(100dvh - 54px);
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* لوحة عناصر المخطط */
+.sidebar {
+    padding: 10px 7px;
+}
+
+/* لوحة خصائص العنصر */
+.properties {
+    padding: 10px 7px;
+}
+
+/* منطقة المحرر */
+.editor {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* شريط أدوات التنفيذ */
+.editor-toolbar {
+    height: 38px;
+    padding: 0 7px;
+    gap: 5px;
+}
+
+/* مساحة الرسم */
+.canvas-viewport {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    padding: 5px;
+    overflow: auto;
+    background: #e9eef6;
+}
+
+/* لوحة الرسم */
+.canvas {
+    width: 2000px;
+    height: 1600px;
+    background-size: 20px 20px;
+    transform-origin: top right;
+}
+
+/* تصغير لوحة نتائج التنفيذ */
+.results-panel {
+    flex: 0 0 95px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* رأس نتائج التنفيذ */
+.results-heading {
+    padding: 4px 8px;
+    font-size: 11px;
+}
+
+/* محتوى النتائج */
+.execution-output {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px 8px;
+}
+
+/* تصغير تذييل المحرر */
+.editor-footer {
+    flex: 0 0 23px;
+    height: 23px;
+    padding: 0 7px;
+}
+
+/* تصغير أزرار الأشكال */
+.shape-button,
+.tool-button {
+    min-height: 35px;
+    padding: 5px;
+    margin-bottom: 5px;
+    gap: 7px;
+    font-size: 11px;
+}
+
+/* تصغير المسافات الجانبية */
+.sidebar h2,
+.properties h2 {
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.side-hint {
+    font-size: 10px;
+    margin-bottom: 7px;
+}
+
+.sidebar-divider {
+    margin: 9px 0;
+}
+
+/* أزرار التنفيذ */
+.btn-run,
+.btn-stop {
+    padding: 5px 9px;
+    font-size: 11px;
+}
+
+.icon-btn {
+    width: 24px;
+    height: 24px;
+}
+
+/* شاشات صغيرة */
+@media (max-width: 1100px) {
+
+    .workspace {
+        grid-template-columns: 145px minmax(0, 1fr) 140px;
+    }
+
+    .toolbar-actions {
+        gap: 4px;
+    }
+
+    .editor-toolbar {
+        padding: 0 4px;
+    }
+}
+
+/* شاشات منخفضة */
+@media (max-height: 700px) {
+
+    .results-panel {
+        flex-basis: 75px;
+    }
+
+    .editor-toolbar {
+        height: 33px;
+    }
+
+    .editor-footer {
+        flex-basis: 20px;
+    }
+}
+
+
+/* منافذ POUR أسفل الشكل */
+.for-port {
+    width: 28px;
+    height: 24px;
+    transform: none;
+}
+
+.for-port .decision-port-label {
+    top: 22px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.condition-hint {
+    background: #fff8e1;
+    border: 1px solid #ffc107;
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 12px;
+    color: #795500;
+    direction: rtl;
+    font-size: 14px;
+}
+
+.hint-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+}
+
+.condition-hint code {
+    background: #fff;
+    padding: 3px 8px;
+    border-radius: 5px;
+    direction: ltr;
+    display: inline-block;
+    color: #1565c0;
+    font-weight: bold;
+}
+
+.connection-line {
+    pointer-events: stroke;
+    cursor: pointer;
+}
+
+.connection-line:hover {
+    stroke: #dc2626;
+    stroke-width: 6px;
+}
+
+
