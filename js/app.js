@@ -1181,20 +1181,58 @@ function normalizeForIncomingLinks() {
 }
 
 
+
 function evaluateExpression(expression) {
-  const names = Object.keys(execution.variables);
-  let expr = expression.trim()
-    .replace(/×/g, "*").replace(/÷/g, "/")
-    .replace(/\bAND\b/gi, "&&").replace(/\bOR\b/gi, "||")
-    .replace(/\bNOT\b/gi, "!");
-  // لا نسمح إلا بالتعابير الحسابية والمنطقية وأسماء المتغيرات.
-  if (!/^[\w\u0600-\u06FF\s+\-*/%().<>=!&|]+$/.test(expr)) {
-    throw new Error("صيغة التعبير غير مدعومة");
-  }
-  const values = names.map(name => execution.variables[name]);
-  const fn = new Function(...names, `"use strict"; return (${expr});`);
-  return fn(...values);
+    const names = Object.keys(execution.variables);
+
+    let expr = expression.trim()
+        .replace(/×/g, "*")
+        .replace(/÷/g, "/")
+        .replace(/\bAND\b/gi, "&&")
+        .replace(/\bOR\b/gi, "||")
+        .replace(/\bNOT\b/gi, "!");
+
+    // الدوال الرياضية المسموح بها
+    const mathFunctions = [
+        "sqrt", "abs", "pow",
+        "sin", "cos", "tan",
+        "asin", "acos", "atan",
+        "log", "log10", "exp",
+        "floor", "ceil", "round",
+        "min", "max"
+    ];
+
+    // السماح بأسماء الدوال الرياضية فقط
+    const functionPattern = new RegExp(
+        "\\b(" + mathFunctions.join("|") + ")\\s*(?=\\()",
+        "gi"
+    );
+
+    const usedFunctions = expr.match(functionPattern) || [];
+
+    usedFunctions.forEach(name => {
+        const cleanName = name.replace(/\s+/g, "");
+        expr = expr.replace(
+            new RegExp("\\b" + cleanName + "\\s*(?=\\()", "gi"),
+            "Math." + cleanName
+        );
+    });
+
+    // السماح بالتعابير الحسابية والمنطقية
+    if (!/^[\w\u0600-\u06FF\s+\-*/%().<>=!&|,]+$/.test(expr)) {
+        throw new Error("صيغة التعبير غير مدعومة");
+    }
+
+    const values = names.map(name => execution.variables[name]);
+
+    const fn = new Function(
+        ...names,
+        `"use strict"; return (${expr});`
+    );
+
+    return fn(...values);
 }
+
 function assignStatement(statement) {
   const match = statement.match(/^\s*([\w\u0600-\u06FF]+)\s*(?:←|:=|=)\s*(.+)$/);
   if (!match) throw new Error("اكتب العملية بالشكل: B = A * 2");
