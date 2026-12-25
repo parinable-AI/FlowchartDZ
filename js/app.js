@@ -848,30 +848,98 @@ function insertNodeIntoLink(linkId, type) {
 }
 
 function startDrag(event) {
-  if (event.button !== 0) return;
-  const id = Number(event.currentTarget.dataset.id);
-  const node = nodes.find(n => n.id === id);
-  if (!node) return;
-  const rect = canvas.getBoundingClientRect();
-  drag = {
-    id,
-    offsetX: (event.clientX - rect.left) / zoom - node.x,
-    offsetY: (event.clientY - rect.top) / zoom - node.y
-  };
-  selectedId = id;
-  event.stopPropagation();
+
+    // تعطيل السحب أثناء استعمال أداة الربط
+    if (connectMode) return;
+
+    if (event.button !== 0 || drag) return;
+
+    const id = Number(event.currentTarget.dataset.id);
+    const node = nodes.find(n => n.id === id);
+
+    if (!node) return;
+
+    const rect = canvas.getBoundingClientRect();
+
+    drag = {
+        id,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        moved: false,
+
+        offsetX:
+            (event.clientX - rect.left) / zoom - node.x,
+
+        offsetY:
+            (event.clientY - rect.top) / zoom - node.y
+    };
+
+    selectedId = id;
+
+    event.stopPropagation();
 }
 
+
+// تحريك الشكل
 document.addEventListener("pointermove", event => {
-  if (!drag) return;
-  const rect = canvas.getBoundingClientRect();
-  const node = nodes.find(n => n.id === drag.id);
-  if (!node) return;
-  node.x = Math.max(0, (event.clientX - rect.left) / zoom - drag.offsetX);
-  node.y = Math.max(0, (event.clientY - rect.top) / zoom - drag.offsetY);
-  render();
-});
-document.addEventListener("pointerup", () => { drag = null; });
+
+    if (!drag || connectMode) return;
+
+    if (event.pointerId !== drag.pointerId) return;
+
+    const distance = Math.hypot(
+        event.clientX - drag.startX,
+        event.clientY - drag.startY
+    );
+
+    // التمييز بين النقر والسحب
+    if (!drag.moved && distance < 5) return;
+
+    drag.moved = true;
+
+    event.preventDefault();
+
+    const node = nodes.find(n => n.id === drag.id);
+
+    if (!node) return;
+
+    const rect = canvas.getBoundingClientRect();
+
+    node.x = Math.max(
+        0,
+        (event.clientX - rect.left) / zoom - drag.offsetX
+    );
+
+    node.y = Math.max(
+        0,
+        (event.clientY - rect.top) / zoom - drag.offsetY
+    );
+
+    render();
+
+}, { passive: false });
+
+
+// إنهاء السحب
+function endDrag(event) {
+
+    if (!drag) return;
+
+    if (event.pointerId !== drag.pointerId) return;
+
+    const wasMoved = drag.moved;
+
+    drag = null;
+
+    // إعادة الرسم فقط إذا تحرك الشكل
+    if (wasMoved) {
+        render();
+    }
+}
+
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
 
 function editNode(id) {
   const node = nodes.find(n => n.id === id);
@@ -1232,6 +1300,7 @@ function evaluateExpression(expression) {
 
     return fn(...values);
 }
+
 
 function assignStatement(statement) {
   const match = statement.match(/^\s*([\w\u0600-\u06FF]+)\s*(?:←|:=|=)\s*(.+)$/);
