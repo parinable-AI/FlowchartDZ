@@ -664,4 +664,186 @@ body {
     stroke-width: 6px;
 }
 
+/* تسهيل تحريك الأشكال باللمس */
+.node {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: grab;
+}
 
+.node:active {
+    cursor: grabbing;
+}
+
+/* ==================================
+   تحسين واجهة الهاتف
+================================== */
+
+@media screen and (max-width: 768px) {
+
+    html, body {
+        width: 100%;
+        min-width: 0;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    .topbar {
+        height: auto;
+        min-height: 50px;
+        padding: 5px 8px;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .brand-mark {
+        width: 28px;
+        height: 28px;
+        font-size: 16px;
+    }
+
+    .brand h1 {
+        font-size: 14px;
+    }
+
+    .brand small {
+        font-size: 9px;
+    }
+
+    .top-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        width: 100%;
+    }
+
+    .project-name {
+        width: 90px;
+        padding: 5px;
+        font-size: 11px;
+    }
+
+    .btn {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+
+    .workspace {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: calc(100dvh - 90px);
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    /* قائمة الأشكال أفقية */
+    .sidebar {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 5px;
+        width: 100%;
+        height: auto;
+        flex: 0 0 auto;
+        padding: 5px;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .sidebar h2,
+    .sidebar .side-hint,
+    .sidebar .sidebar-note,
+    .sidebar .sidebar-divider {
+        display: none;
+    }
+
+    .shape-button,
+    .tool-button {
+        width: auto;
+        min-width: 70px;
+        min-height: 34px;
+        flex-shrink: 0;
+        margin: 0;
+        padding: 5px;
+        font-size: 10px;
+        gap: 5px;
+    }
+
+    .shape-icon {
+        width: 22px;
+        height: 16px;
+    }
+
+    .shape-icon.decision {
+        width: 13px;
+        height: 13px;
+        margin: 0 4px;
+    }
+
+    /* مساحة الرسم */
+    .editor {
+        flex: 1 1 0;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+    }
+
+    .canvas-viewport {
+        padding: 3px;
+        overflow: auto;
+        touch-action: pan-x pan-y;
+    }
+
+    .editor-toolbar {
+        height: auto;
+        min-height: 34px;
+        flex-wrap: wrap;
+        padding: 4px;
+        gap: 4px;
+    }
+
+    .toolbar-title {
+        font-size: 11px;
+    }
+
+    .toolbar-actions {
+        gap: 4px;
+    }
+
+    .results-panel {
+        flex: 0 0 65px;
+    }
+
+    .editor-footer {
+        display: none;
+    }
+
+    /* الخصائص أسفل مساحة الرسم */
+    .properties {
+        width: 100%;
+        height: auto;
+        max-height: 130px;
+        flex: 0 0 auto;
+        padding: 6px;
+        overflow-y: auto;
+        border-top: 1px solid var(--line);
+    }
+
+    .properties h2 {
+        font-size: 12px;
+        margin: 0 0 5px;
+    }
+
+    .properties-empty {
+        padding: 2px;
+        font-size: 10px;
+    }
+
+    .modal-box {
+        width: 95%;
+        max-height: 85dvh;
+        overflow-y: auto;
+    }
+}
