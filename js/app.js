@@ -1990,18 +1990,31 @@ nodeTextInput.addEventListener("focus", function () {
 
     const node = nodes.find(n => n.id === selectedId);
 
-    if (!node || node.type !== "decision") return;
+    if (!node) return;
 
     const defaultTexts = [
-    "هل الشرط محقق؟"
+        "عملية",
+        "هل الشرط محقق؟"
     ];
 
-    if (defaultTexts.includes(node.text.trim())) {
+    if (
+        (node.type === "process" || node.type === "decision") &&
+        defaultTexts.includes(node.text.trim())
+    ) {
 
         node.text = "";
         nodeTextInput.value = "";
 
-        render();
+        nodeTextInput.placeholder =
+            node.type === "process"
+                ? "اكتب العملية مثل A = B + 5"
+                : "اكتب الشرط مثل A > B";
+
+        const el = canvas.querySelector(
+            `.node[data-id="${node.id}"]`
+        );
+
+        if (el) el.textContent = "";
     }
 });
 
