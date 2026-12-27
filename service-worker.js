@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "flowchart-dz-v6";
+const CACHE_NAME = "flowchart-dz-v7";
 
 const FILES_TO_CACHE = [
     "./",
