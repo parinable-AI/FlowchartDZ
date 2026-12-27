@@ -36,11 +36,11 @@ let connectBranch = null;
 let editingForNodeId = null;
 
 const typeNames = {
-  start: "بداية / نهاية",
-  process: "معالجة",
-  input: "إدخال / إخراج",
-  decision: "اختبار / شرط",
-  for: "تكرار POUR"
+    start: "بداية / نهاية",
+    process: "معالجة",
+    input: "إدخال / إخراج",
+    decision: "اختبار / شرط",
+    for: "تكرار POUR"
 };
 
 // عناصر نافذة إعداد POUR
@@ -129,9 +129,9 @@ document.getElementById("saveForBtn")
 function setStatus(message) { statusText.textContent = message; }
 
 function nodeSize(node) {
-  if (node.type === "decision") return { w: 120, h: 90 };
-  if (node.type === "for") return { w: 160, h: 85 };
-  return { w: 150, h: 62 };
+    if (node.type === "decision") return { w: 120, h: 90 };
+    if (node.type === "for") return { w: 160, h: 85 };
+    return { w: 150, h: 62 };
 }
 
 function getNodeContent(node) {
@@ -170,8 +170,8 @@ function updateIONode(node) {
 }
 
 function centerOf(node) {
-  const s = nodeSize(node);
-  return { x: node.x + s.w / 2, y: node.y + s.h / 2 };
+    const s = nodeSize(node);
+    return { x: node.x + s.w / 2, y: node.y + s.h / 2 };
 }
 
 
@@ -188,51 +188,51 @@ function linkGeometry(link) {
     const s = nodeSize(a);
 
     // مسار العودة إلى عنصر سابق في المخطط
-if (b.y < a.y) {
-    const targetSize = nodeSize(b);
+    if (b.y < a.y) {
+        const targetSize = nodeSize(b);
 
-    const isDecisionBranch =
-        a.type === "decision" && !!link.branch;
+        const isDecisionBranch =
+            a.type === "decision" && !!link.branch;
 
-    const goLeft = isDecisionBranch
-        ? link.branch === "نعم"
-        : ac.x < bc.x;
+        const goLeft = isDecisionBranch
+            ? link.branch === "نعم"
+            : ac.x < bc.x;
 
-    const start = isDecisionBranch
-        ? {
-            x: goLeft ? a.x : a.x + s.w,
-            y: ac.y
-        }
-        : {
-            x: ac.x,
-            y: a.y + s.h
+        const start = isDecisionBranch
+            ? {
+                x: goLeft ? a.x : a.x + s.w,
+                y: ac.y
+            }
+            : {
+                x: ac.x,
+                y: a.y + s.h
+            };
+
+        const end = {
+            x: bc.x,
+            y: b.y
         };
 
-    const end = {
-        x: bc.x,
-        y: b.y
-    };
+        // تمرير خط العودة خارج الشكلين
+        const routeX = goLeft
+            ? Math.min(a.x, b.x) - 50
+            : Math.max(a.x + s.w, b.x + targetSize.w) + 50;
 
-    // تمرير خط العودة خارج الشكلين
-    const routeX = goLeft
-        ? Math.min(a.x, b.x) - 50
-        : Math.max(a.x + s.w, b.x + targetSize.w) + 50;
+        const routeY = b.y - 30;
 
-    const routeY = b.y - 30;
-
-    return {
-        start,
-        end,
-        routeX,
-        routeY,
-        mid: {
-            x: routeX,
-            y: (start.y + routeY) / 2
-        },
-        branchRoute: false,
-        returnRoute: true
-    };
-}
+        return {
+            start,
+            end,
+            routeX,
+            routeY,
+            mid: {
+                x: routeX,
+                y: (start.y + routeY) / 2
+            },
+            branchRoute: false,
+            returnRoute: true
+        };
+    }
 
     // مخارج القرار: نعم يساراً ولا يميناً
     if (a.type === "decision" && link.branch) {
@@ -389,14 +389,14 @@ function drawDecisionBranches(node, edges) {
 }
 
 function createDefaultProject() {
-  nodes = [
-    { id: nextId++, type: "start", text: "بداية", x: 690, y: 100 },
-    { id: nextId++, type: "start", text: "نهاية", x: 690, y: 470 }
-  ];
-  links = [{ id: 1, from: nodes[0].id, to: nodes[1].id }];
-  selectedId = null;
-  render();
-  setStatus("مشروع جديد: اسحب شكلاً إلى نقطة الوصل لإدراجه");
+    nodes = [
+        { id: nextId++, type: "start", text: "بداية", x: 690, y: 100 },
+        { id: nextId++, type: "start", text: "نهاية", x: 690, y: 470 }
+    ];
+    links = [{ id: 1, from: nodes[0].id, to: nodes[1].id }];
+    selectedId = null;
+    render();
+    setStatus("مشروع جديد: اسحب شكلاً إلى نقطة الوصل لإدراجه");
 }
 
 function addNode(type, x, y) {
@@ -405,10 +405,10 @@ function addNode(type, x, y) {
         type,
         text:
             type === "start" ? "بداية / نهاية" :
-            type === "process" ? "عملية" :
-            type === "input" ? "إدخال / إخراج" :
-            type === "decision" ? "هل الشرط محقق؟" :
-            type === "for" ? "POUR" : "",
+                type === "process" ? "عملية" :
+                    type === "input" ? "إدخال / إخراج" :
+                        type === "decision" ? "هل الشرط محقق؟" :
+                            type === "for" ? "POUR" : "",
         x,
         y
     };
@@ -422,378 +422,379 @@ function addNode(type, x, y) {
 
     nodes.push(node);
     if (type === "input") {
-    node.ioType = "input";
-    node.content = "";
-    node.text = "إقرأ";
-}
+        node.ioType = "input";
+        node.content = "";
+        node.text = "إقرأ";
+    }
     selectedId = node.id;
 
     return node;
 }
 
 function render() {
-  canvas.querySelectorAll(
-    ".node, .insert-point, .decision-port, .for-port"
-  ).forEach(el => el.remove());
-  svg.innerHTML = `<defs><marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#334155"></polygon></marker></defs>`;
-
-  
-  const processedDecisionLinks = new Set();
+    canvas.querySelectorAll(
+        ".node, .insert-point, .decision-port, .for-port"
+    ).forEach(el => el.remove());
+    svg.innerHTML = `<defs><marker id="arrowhead" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 12 5, 0 10" fill="#3b4a6b"></polygon></marker></defs>`;
 
 
-   links.forEach(link => {
-    const g = linkGeometry(link);
-    if (!g) return;
+    const processedDecisionLinks = new Set();
 
-    const path = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "path"
-    );
 
-    if (g.returnRoute) {
-        path.setAttribute("d", `
+    links.forEach(link => {
+        const g = linkGeometry(link);
+        if (!g) return;
+
+        const path = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "path"
+        );
+
+        if (g.returnRoute) {
+            path.setAttribute("d", `
         M ${g.start.x} ${g.start.y}
         L ${g.routeX} ${g.start.y}
         L ${g.routeX} ${g.routeY}
         L ${g.end.x} ${g.routeY}
         L ${g.end.x} ${g.end.y}
     `);
-    } else if (g.branchRoute) {
-        path.setAttribute("d", `
+        } else if (g.branchRoute) {
+            path.setAttribute("d", `
             M ${g.start.x} ${g.start.y}
             L ${g.routeX} ${g.start.y}
             L ${g.routeX} ${g.routeY}
             L ${g.end.x} ${g.routeY}
             L ${g.end.x} ${g.end.y}
         `);
-    } else {
-        path.setAttribute("d", `
+        } else {
+            path.setAttribute("d", `
             M ${g.start.x} ${g.start.y}
             L ${g.start.x} ${g.mid.y}
             L ${g.end.x} ${g.mid.y}
             L ${g.end.x} ${g.end.y}
         `);
-    }
-
-    path.setAttribute("class", "connection-line");
-    path.setAttribute("marker-end", "url(#arrowhead)");
-
-    path.style.pointerEvents = "stroke";
-    path.style.cursor = "pointer";
-    path.style.strokeWidth = "5";
-
-    if (link.id === selectedLinkId) {
-    path.style.stroke = "#dc2626";
-    path.style.strokeWidth = "6";
-    }
-
-    // تحديد السهم عند الضغط عليه
-    path.addEventListener("click", event => {
-    event.stopPropagation();
-
-    if (connectMode) return;
-
-    selectedLinkId = link.id;
-    selectedId = null;
-
-    setStatus("تم تحديد السهم. اضغط على حذف العنصر المحدد.");
-
-    render();
-    });
-
-    svg.appendChild(path);
-
-    // تسمية فرع القرار
-    if (link.branch) {
-        const label = document.createElementNS(
-            "http://www.w3.org/2000/svg",
-            "text"
-        );
-
-        label.setAttribute("x", String(g.mid.x));
-        label.setAttribute("y", String(g.mid.y - 8));
-        label.setAttribute("text-anchor", "middle");
-        label.setAttribute("class", "branch-label");
-        label.textContent = link.branch;
-
-        svg.appendChild(label);
-    }
-
-    // نقطة إدراج شكل على الرابط
-    const point = document.createElement("div");
-    point.className = "insert-point";
-    point.title = "اسحب شكلاً من القائمة لإدراجه هنا";
-    point.style.left = `${g.mid.x}px`;
-    point.style.top = `${g.mid.y}px`;
-    point.dataset.linkId = link.id;
-
-    point.addEventListener("dragover", event => {
-        event.preventDefault();
-        point.classList.add("drop-ready");
-        activeDropLink = link.id;
-    });
-
-    point.addEventListener("dragleave", () => {
-        point.classList.remove("drop-ready");
-    });
-
-    point.addEventListener("drop", event => {
-        event.preventDefault();
-        const type =
-            event.dataTransfer.getData("shape-type") || draggedShapeType;
-
-        if (type) insertNodeIntoLink(link.id, type);
-    });
-
-    point.addEventListener("click", () => {
-        setStatus("اسحب شكلاً من القائمة الجانبية إلى هذه النقطة");
-    });
-
-    canvas.appendChild(point);
-});
-
-
-  nodes.forEach(node => {
-    const el = document.createElement("div");
-    el.className = `node ${node.type}`;
-    if (node.id === selectedId) el.classList.add("selected");
-    if (node.id === execution.currentId) el.classList.add("executing");
-    if (execution.visited.has(node.id)) el.classList.add("visited");
-    if (connectFrom === node.id) el.classList.add("connect-first");
-    el.dataset.id = node.id;
-    el.textContent = getDisplayText(node);
-    el.style.left = `${node.x}px`;
-    el.style.top = `${node.y}px`;
-    el.addEventListener("pointerdown", startDrag);
-    el.addEventListener("click", event => {
-    event.stopPropagation();
-    selectedLinkId = null;
-
-    if (connectMode) {
-
-        if (connectFrom !== null && connectFrom !== node.id) {
-            const source = nodes.find(n => n.id === connectFrom);
-            const branch = connectBranch || "";
-
-            if (
-                source &&
-                (source.type === "decision" || source.type === "for") &&
-                !branch
-            ) {
-                setStatus("اختر نقطة الخروج المناسبة من الشكل أولاً.");
-                return;
-            }
-
-            if (source && branch && links.some(l =>
-                l.from === source.id && l.branch === branch
-            )) {
-                setStatus("هذا المخرج مرتبط بالفعل.");
-                return;
-            }
-          
-
-  // حذف الرابط القديم غير المشروط عند ربط أحد فرعي القرار
-if (source && source.type === "decision" && branch) {
-    links = links.filter(link =>
-        !(link.from === source.id && !link.branch)
-    );
-}
-
-// إضافة الرابط الجديد
-links.push({
-    id: Date.now() + Math.random(),
-    from: connectFrom,
-    to: node.id,
-    branch
-});
-
-
-            connectMode = false;
-            connectFrom = null;
-            connectBranch = null;
-
-            document.getElementById("connectBtn")
-                .classList.remove("active");
-
-            setStatus("تم ربط العنصرين بنجاح");
-
-        } else if (connectFrom === null) {
-
-            if (node.type === "decision" || node.type === "for") {
-                setStatus("اختر نقطة الخروج من الشكل.");
-                return;
-            }
-
-            connectFrom = node.id;
-            connectBranch = null;
-
-            setStatus("اختر الشكل الذي تريد ربطه بهذا العنصر.");
         }
-    } else {
-        selectedId = node.id;
 
-        if (node.type === "for") {
-            openForModal(node);
+        path.setAttribute("class", "connection-line");
+        path.setAttribute("marker-end", "url(#arrowhead)");
+
+        // مسار شفاف عريض لتسهيل النقر على السهم
+        const hit = path.cloneNode();
+        hit.setAttribute("class", "connection-hit");
+        hit.removeAttribute("marker-end");
+
+        if (link.id === selectedLinkId) {
+            path.classList.add("is-selected");
         }
-    }
 
-    selectedId = node.id;
-    render();
-});
-    
-    canvas.appendChild(el);
-  });
-
-
-// إنشاء مخرجي نعم ولا لكل شكل قرار
-nodes.filter(node => node.type === "decision").forEach(node => {
-
-    const s = nodeSize(node);
-    const centerY = node.y + s.h / 2;
-
-    const ports = [
-        {
-            branch: "نعم",
-            x: node.x - 12,
-            color: "#16a34a"
-        },
-        {
-            branch: "لا",
-            x: node.x + s.w - 2,
-            color: "#dc2626"
-        }
-    ];
-
-    ports.forEach(port => {
-        const wrapper = document.createElement("div");
-        wrapper.className = "decision-port";
-        wrapper.style.left = `${port.x}px`;
-        wrapper.style.top = `${centerY - 12}px`;
-
-        const dot = document.createElement("div");
-        dot.className = "decision-port-dot";
-        dot.style.borderColor = port.color;
-
-        const label = document.createElement("span");
-        label.className = "decision-port-label";
-        label.textContent = port.branch;
-        label.style.color = port.color;
-
-        wrapper.appendChild(dot);
-        wrapper.appendChild(label);
-
-        wrapper.addEventListener("pointerdown", event => {
+        // تحديد السهم عند الضغط عليه
+        hit.addEventListener("click", event => {
             event.stopPropagation();
+
+            if (connectMode) return;
+
+            selectedLinkId = link.id;
+            selectedId = null;
+
+            setStatus("تم تحديد السهم. اضغط على حذف العنصر المحدد.");
+
+            render();
         });
 
-        wrapper.addEventListener("click", event => {
-            event.stopPropagation();
+        svg.appendChild(path);
+        svg.appendChild(hit);
 
-            const existing = links.find(
-                link => link.from === node.id &&
+        // تسمية فرع القرار
+        if (link.branch) {
+            const label = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "text"
+            );
+
+            label.setAttribute("x", String(g.mid.x));
+            label.setAttribute("y", String(g.mid.y - 16));
+            label.setAttribute("text-anchor", "middle");
+            label.setAttribute("class", "branch-label");
+            label.textContent = link.branch;
+
+            svg.appendChild(label);
+        }
+
+        // نقطة إدراج شكل على الرابط
+        const point = document.createElement("div");
+        point.className = "insert-point";
+        point.title = "اسحب شكلاً من القائمة لإدراجه هنا";
+        point.style.left = `${g.mid.x}px`;
+        point.style.top = `${g.mid.y}px`;
+        point.dataset.linkId = link.id;
+
+        point.addEventListener("dragover", event => {
+            event.preventDefault();
+            point.classList.add("drop-ready");
+            activeDropLink = link.id;
+        });
+
+        point.addEventListener("dragleave", () => {
+            point.classList.remove("drop-ready");
+        });
+
+        point.addEventListener("drop", event => {
+            event.preventDefault();
+            const type =
+                event.dataTransfer.getData("shape-type") || draggedShapeType;
+
+            if (type) insertNodeIntoLink(link.id, type);
+        });
+
+        point.addEventListener("click", () => {
+            setStatus("اسحب شكلاً من القائمة الجانبية إلى هذه النقطة");
+        });
+
+        canvas.appendChild(point);
+    });
+
+
+    nodes.forEach(node => {
+        const el = document.createElement("div");
+        el.className = `node ${node.type}`;
+        if (node.id === selectedId) el.classList.add("selected");
+        if (node.id === execution.currentId) el.classList.add("executing");
+        if (execution.visited.has(node.id)) el.classList.add("visited");
+        if (connectFrom === node.id) el.classList.add("connect-first");
+        el.dataset.id = node.id;
+        el.textContent = getDisplayText(node);
+        el.style.left = `${node.x}px`;
+        el.style.top = `${node.y}px`;
+        el.addEventListener("pointerdown", startDrag);
+        el.addEventListener("click", event => {
+            event.stopPropagation();
+            selectedLinkId = null;
+
+            if (connectMode) {
+
+                if (connectFrom !== null && connectFrom !== node.id) {
+                    const source = nodes.find(n => n.id === connectFrom);
+                    const branch = connectBranch || "";
+
+                    if (
+                        source &&
+                        (source.type === "decision" || source.type === "for") &&
+                        !branch
+                    ) {
+                        setStatus("اختر نقطة الخروج المناسبة من الشكل أولاً.");
+                        return;
+                    }
+
+                    if (source && branch && links.some(l =>
+                        l.from === source.id && l.branch === branch
+                    )) {
+                        setStatus("هذا المخرج مرتبط بالفعل.");
+                        return;
+                    }
+
+
+                    // حذف الرابط القديم غير المشروط عند ربط أحد فرعي القرار
+                    if (source && source.type === "decision" && branch) {
+                        links = links.filter(link =>
+                            !(link.from === source.id && !link.branch)
+                        );
+                    }
+
+                    // إضافة الرابط الجديد
+                    links.push({
+                        id: Date.now() + Math.random(),
+                        from: connectFrom,
+                        to: node.id,
+                        branch
+                    });
+
+
+                    connectMode = false;
+                    connectFrom = null;
+                    connectBranch = null;
+
+                    document.getElementById("connectBtn")
+                        .classList.remove("active");
+
+                    setStatus("تم ربط العنصرين بنجاح");
+
+                } else if (connectFrom === null) {
+
+                    if (node.type === "decision" || node.type === "for") {
+                        setStatus("اختر نقطة الخروج من الشكل.");
+                        return;
+                    }
+
+                    connectFrom = node.id;
+                    connectBranch = null;
+
+                    setStatus("اختر الشكل الذي تريد ربطه بهذا العنصر.");
+                }
+            } else {
+                selectedId = node.id;
+
+                if (node.type === "for") {
+                    openForModal(node);
+                }
+            }
+
+            selectedId = node.id;
+            render();
+        });
+
+        canvas.appendChild(el);
+    });
+
+
+    // إنشاء مخرجي نعم ولا لكل شكل قرار
+    nodes.filter(node => node.type === "decision").forEach(node => {
+
+        const s = nodeSize(node);
+        const centerY = node.y + s.h / 2;
+
+        const ports = [
+            {
+                branch: "نعم",
+                x: node.x - 12,
+                color: "#16a34a"
+            },
+            {
+                branch: "لا",
+                x: node.x + s.w - 2,
+                color: "#dc2626"
+            }
+        ];
+
+        ports.forEach(port => {
+            const wrapper = document.createElement("div");
+            wrapper.className = "decision-port";
+            wrapper.style.left = `${port.x}px`;
+            wrapper.style.top = `${centerY - 12}px`;
+
+            const dot = document.createElement("div");
+            dot.className = "decision-port-dot";
+            dot.style.borderColor = port.color;
+
+            const label = document.createElement("span");
+            label.className = "decision-port-label";
+            label.textContent = port.branch;
+            label.style.color = port.color;
+
+            wrapper.appendChild(dot);
+            wrapper.appendChild(label);
+
+            wrapper.addEventListener("pointerdown", event => {
+                event.stopPropagation();
+            });
+
+            wrapper.addEventListener("click", event => {
+                event.stopPropagation();
+
+                const existing = links.find(
+                    link => link.from === node.id &&
                         link.branch === port.branch
-            );
-
-            if (existing) {
-                setStatus(
-                    `مخرج ${port.branch} مرتبط بالفعل. احذف رابطه أولاً لتغييره.`
                 );
-                return;
-            }
 
-            connectFrom = node.id;
-            connectBranch = port.branch;
-            connectMode = true;
+                if (existing) {
+                    setStatus(
+                        `مخرج ${port.branch} مرتبط بالفعل. احذف رابطه أولاً لتغييره.`
+                    );
+                    return;
+                }
 
-            document.getElementById("connectBtn")
-                .classList.add("active");
+                connectFrom = node.id;
+                connectBranch = port.branch;
+                connectMode = true;
 
-            setStatus(
-                `تم اختيار مخرج ${port.branch}. اضغط على الشكل المراد ربطه به.`
-            );
+                document.getElementById("connectBtn")
+                    .classList.add("active");
 
-            render();
+                setStatus(
+                    `تم اختيار مخرج ${port.branch}. اضغط على الشكل المراد ربطه به.`
+                );
+
+                render();
+            });
+
+            canvas.appendChild(wrapper);
         });
-
-        canvas.appendChild(wrapper);
     });
-});
 
-// إنشاء مخرجي جسم التكرار والخروج لكل شكل POUR
+    // إنشاء مخرجي جسم التكرار والخروج لكل شكل POUR
 
-// إنشاء مخرجي POUR أسفل الشكل
-nodes.filter(node => node.type === "for").forEach(node => {
+    // إنشاء مخرجي POUR أسفل الشكل
+    nodes.filter(node => node.type === "for").forEach(node => {
 
-    const s = nodeSize(node);
+        const s = nodeSize(node);
 
-    const ports = [
-        {
-            branch: "جسم التكرار",
-            x: node.x + 34,
-            color: "#16a34a"
-        },
-        {
-            branch: "خروج",
-            x: node.x + 108,
-            color: "#dc2626"
-        }
-    ];
-
-    ports.forEach(port => {
-        const wrapper = document.createElement("div");
-
-        wrapper.className = "for-port decision-port";
-        wrapper.style.left = `${port.x}px`;
-        wrapper.style.top = `${node.y + s.h - 8}px`;
-
-        const dot = document.createElement("div");
-        dot.className = "decision-port-dot";
-        dot.style.borderColor = port.color;
-
-        const label = document.createElement("span");
-        label.className = "decision-port-label";
-        label.textContent = port.branch;
-        label.style.color = port.color;
-
-        wrapper.appendChild(dot);
-        wrapper.appendChild(label);
-
-        wrapper.addEventListener("pointerdown", event => {
-            event.stopPropagation();
-        });
-
-        wrapper.addEventListener("click", event => {
-            event.stopPropagation();
-
-            const existing = links.find(link =>
-                link.from === node.id &&
-                link.branch === port.branch
-            );
-
-            if (existing) {
-                setStatus(`مخرج ${port.branch} مرتبط بالفعل. احذف رابطه أولاً.`);
-                return;
+        const ports = [
+            {
+                branch: "جسم التكرار",
+                x: node.x + 34,
+                color: "#16a34a"
+            },
+            {
+                branch: "خروج",
+                x: node.x + 108,
+                color: "#dc2626"
             }
+        ];
 
-            connectFrom = node.id;
-            connectBranch = port.branch;
-            connectMode = true;
+        ports.forEach(port => {
+            const wrapper = document.createElement("div");
 
-            document.getElementById("connectBtn")
-                .classList.add("active");
+            wrapper.className = "for-port decision-port";
+            wrapper.style.left = `${port.x}px`;
+            wrapper.style.top = `${node.y + s.h - 8}px`;
 
-            setStatus(`تم اختيار مخرج ${port.branch}. اختر الشكل المراد ربطه به.`);
+            const dot = document.createElement("div");
+            dot.className = "decision-port-dot";
+            dot.style.borderColor = port.color;
 
-            render();
+            const label = document.createElement("span");
+            label.className = "decision-port-label";
+            label.textContent = port.branch;
+            label.style.color = port.color;
+
+            wrapper.appendChild(dot);
+            wrapper.appendChild(label);
+
+            wrapper.addEventListener("pointerdown", event => {
+                event.stopPropagation();
+            });
+
+            wrapper.addEventListener("click", event => {
+                event.stopPropagation();
+
+                const existing = links.find(link =>
+                    link.from === node.id &&
+                    link.branch === port.branch
+                );
+
+                if (existing) {
+                    setStatus(`مخرج ${port.branch} مرتبط بالفعل. احذف رابطه أولاً.`);
+                    return;
+                }
+
+                connectFrom = node.id;
+                connectBranch = port.branch;
+                connectMode = true;
+
+                document.getElementById("connectBtn")
+                    .classList.add("active");
+
+                setStatus(`تم اختيار مخرج ${port.branch}. اختر الشكل المراد ربطه به.`);
+
+                render();
+            });
+
+            canvas.appendChild(wrapper);
         });
-
-        canvas.appendChild(wrapper);
     });
-});
 
-  emptyHint.classList.toggle("hidden", nodes.length > 0);
-  elementCount.textContent = `${nodes.length} عناصر · ${links.length} روابط`;
-  updateProperties();
+    emptyHint.classList.toggle("hidden", nodes.length > 0);
+    elementCount.textContent = `${nodes.length} عناصر · ${links.length} روابط`;
+    updateProperties();
 }
 
 
@@ -810,8 +811,8 @@ function insertNodeIntoLink(linkId, type) {
 
     const size =
         type === "decision" ? { w: 120, h: 90 } :
-        type === "for" ? { w: 160, h: 85 } :
-        { w: 150, h: 62 };
+            type === "for" ? { w: 160, h: 85 } :
+                { w: 150, h: 62 };
 
     const node = addNode(
         type,
@@ -942,13 +943,13 @@ document.addEventListener("pointerup", endDrag);
 document.addEventListener("pointercancel", endDrag);
 
 function editNode(id) {
-  const node = nodes.find(n => n.id === id);
-  if (!node) return;
-  const value = prompt("اكتب النص الذي سيظهر داخل الشكل:", node.text);
-  if (value !== null) {
-    node.text = value.trim() || node.text;
-    render();
-  }
+    const node = nodes.find(n => n.id === id);
+    if (!node) return;
+    const value = prompt("اكتب النص الذي سيظهر داخل الشكل:", node.text);
+    if (value !== null) {
+        node.text = value.trim() || node.text;
+        render();
+    }
 }
 
 function updateProperties() {
@@ -1043,35 +1044,35 @@ ioTypeInput.addEventListener("change", () => {
 });
 
 document.querySelectorAll(".shape-button").forEach(button => {
-  button.draggable = true;
-  button.addEventListener("dragstart", event => {
-    draggedShapeType = button.dataset.shape;
-    event.dataTransfer.setData("shape-type", draggedShapeType);
-    event.dataTransfer.effectAllowed = "copy";
-    button.classList.add("dragging");
-  });
-  button.addEventListener("dragend", () => {
-    draggedShapeType = null;
-    button.classList.remove("dragging");
-  });
-  button.addEventListener("click", () => {
-    const type = button.dataset.shape;
+    button.draggable = true;
+    button.addEventListener("dragstart", event => {
+        draggedShapeType = button.dataset.shape;
+        event.dataTransfer.setData("shape-type", draggedShapeType);
+        event.dataTransfer.effectAllowed = "copy";
+        button.classList.add("dragging");
+    });
+    button.addEventListener("dragend", () => {
+        draggedShapeType = null;
+        button.classList.remove("dragging");
+    });
+    button.addEventListener("click", () => {
+        const type = button.dataset.shape;
 
-    const node = addNode(
-        type,
-        220 + (nodes.length % 4) * 185,
-        170 + (nodes.length % 5) * 115
-    );
+        const node = addNode(
+            type,
+            220 + (nodes.length % 4) * 185,
+            170 + (nodes.length % 5) * 115
+        );
 
-    render();
+        render();
 
-    if (type === "for") {
-        openForModal(node);
-        setStatus("أدخل قيم حلقة POUR");
-    } else {
-        setStatus("أضيف شكل جديد. لإدراجه بين شكلين اسحبه إلى نقطة الوصل.");
-    }
-});
+        if (type === "for") {
+            openForModal(node);
+            setStatus("أدخل قيم حلقة POUR");
+        } else {
+            setStatus("أضيف شكل جديد. لإدراجه بين شكلين اسحبه إلى نقطة الوصل.");
+        }
+    });
 });
 
 document.getElementById("deleteBtn").addEventListener("click", () => {
@@ -1106,47 +1107,16 @@ document.getElementById("deleteBtn").addEventListener("click", () => {
 });
 
 document.getElementById("clearBtn").addEventListener("click", () => {
-  if (!confirm("هل تريد مسح جميع العناصر والروابط؟")) return;
-  stopExecution();
-  nodes = []; links = []; selectedId = null;
-  clearExecution();
-  render(); setStatus("مساحة العمل فارغة");
+    if (!confirm("هل تريد مسح جميع العناصر والروابط؟")) return;
+    stopExecution();
+    nodes = []; links = []; selectedId = null;
+    clearExecution();
+    render(); setStatus("مساحة العمل فارغة");
 });
 
 
 // ---------------- محرك تنفيذ المخطط ----------------
 // طرفية التنفيذ: نافذة عائمة داخل المتصفح
-const fcStyle = document.createElement("style");
-fcStyle.textContent = `
-#fcTerminal {
-    position: fixed;
-    z-index: 3000;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: min(760px, 92vw);
-    height: min(440px, 78vh);
-    background: #0c0c0c;
-    color: #eee;
-    border: 1px solid #777;
-    box-shadow: 0 15px 55px #0008;
-    display: flex;
-    flex-direction: column;
-    font: 16px Tahoma, Arial, sans-serif;
-    direction: rtl;
-    text-align: right;
-}
-#fcTerminal.fc-hidden{display:none}
-#fcHead{background:#222;color:white;padding:8px 12px;display:flex;align-items:center;gap:8px}
-#fcHead span{flex:1} #fcHead button{background:#333;color:white;border:1px solid #666;cursor:pointer;padding:4px 10px}
-#fcOutput{flex:1;overflow:auto;padding:12px;white-space:pre-wrap;unicode-bidi:plaintext}
-#fcOutput .output-line{color:#eee;margin:2px 0;white-space:pre-wrap}
-#fcOutput .error{color:#ff7777} #fcOutput .success{color:#7ee787}
-#fcInputForm{padding:8px 12px;display:flex;align-items:center;gap:6px}
-#fcInputForm[hidden]{display:none}
-#fcInput{flex:1;min-width:0;background:#0c0c0c;color:white;border:0;outline:none;font:inherit}
-`;
-document.head.appendChild(fcStyle);
 const terminal = document.createElement("div");
 terminal.id = "fcTerminal";
 terminal.className = "fc-hidden";
@@ -1164,14 +1134,14 @@ const outputBox = document.getElementById("executionOutput");
 const oldResultsPanel = outputBox.closest(".results-panel");
 if (oldResultsPanel) oldResultsPanel.style.display = "none";
 function logOutput(message, kind = "") {
-  const line = document.createElement("div");
-  line.className = `output-line ${kind}`;
-  line.textContent = message;
-  outputBox.appendChild(line);
-  const copy = line.cloneNode(true);
-  terminalOutput.appendChild(copy);
-  terminalOutput.scrollTop = terminalOutput.scrollHeight;
-  outputBox.scrollTop = outputBox.scrollHeight;
+    const line = document.createElement("div");
+    line.className = `output-line ${kind}`;
+    line.textContent = message;
+    outputBox.appendChild(line);
+    const copy = line.cloneNode(true);
+    terminalOutput.appendChild(copy);
+    terminalOutput.scrollTop = terminalOutput.scrollHeight;
+    outputBox.scrollTop = outputBox.scrollHeight;
 }
 function clearExecution() {
     generation++;
@@ -1194,8 +1164,8 @@ function clearExecution() {
 }
 
 function findStartNode() {
-  return nodes.find(n => n.type === "start" && /بداية|début|start/i.test(n.text)) ||
-         nodes.find(n => n.type === "start");
+    return nodes.find(n => n.type === "start" && /بداية|début|start/i.test(n.text)) ||
+        nodes.find(n => n.type === "start");
 }
 function outgoing(id) { return links.filter(l => l.from === id); }
 
@@ -1303,12 +1273,12 @@ function evaluateExpression(expression) {
 
 
 function assignStatement(statement) {
-  const match = statement.match(/^\s*([\w\u0600-\u06FF]+)\s*(?:←|:=|=)\s*(.+)$/);
-  if (!match) throw new Error("اكتب العملية بالشكل: B = A * 2");
-  const variable = match[1];
-  const value = evaluateExpression(match[2]);
-  execution.variables[variable] = value;
-  logOutput(`${variable} = ${value}`, "variable");
+    const match = statement.match(/^\s*([\w\u0600-\u06FF]+)\s*(?:←|:=|=)\s*(.+)$/);
+    if (!match) throw new Error("اكتب العملية بالشكل: B = A * 2");
+    const variable = match[1];
+    const value = evaluateExpression(match[2]);
+    execution.variables[variable] = value;
+    logOutput(`${variable} = ${value}`, "variable");
 }
 
 function isInputNode(node) {
@@ -1320,7 +1290,7 @@ function isOutputNode(node) {
 }
 
 function isDecisionNode(node) {
-  return node.type === "decision";
+    return node.type === "decision";
 }
 
 // تحليل أمر الإخراج
@@ -1464,7 +1434,7 @@ function executeForNode(node) {
 
 // تنفيذ الشكل
 
- async function executeNode(node) {
+async function executeNode(node) {
     execution.visited.add(node.id);
     execution.currentId = node.id;
 
@@ -1472,87 +1442,87 @@ function executeForNode(node) {
 
     if (node.type === "start") {
 
-    const nextLink = outgoing(node.id)[0];
+        const nextLink = outgoing(node.id)[0];
 
-    // شكل النهاية
-    if (!nextLink) {
+        // شكل النهاية
+        if (!nextLink) {
 
-        const hasIncoming = links.some(
-            link => link.to === node.id
-        );
+            const hasIncoming = links.some(
+                link => link.to === node.id
+            );
 
-        if (hasIncoming) {
-            return null;
+            if (hasIncoming) {
+                return null;
+            }
+
+            throw new Error("شكل البداية غير مرتبط");
         }
 
-        throw new Error("شكل البداية غير مرتبط");
+        // شكل البداية
+        return nextLink.to;
     }
-
-    // شكل البداية
-    return nextLink.to;
-}
 
     // الإدخال والإخراج بالشكل الموحد
     if (node.type === "input") {
 
-    const content = getNodeContent(node);
+        const content = getNodeContent(node);
 
-    // أمر الإدخال
-    if (isInputNode(node)) {
+        // أمر الإدخال
+        if (isInputNode(node)) {
 
-    const variables = content
-        .split(/[,،]/)
-        .map(v => v.trim())
-        .filter(Boolean);
+            const variables = content
+                .split(/[,،]/)
+                .map(v => v.trim())
+                .filter(Boolean);
 
-    if (variables.length === 0) {
-        throw new Error("اكتب أسماء المتغيرات في خانة المحتوى");
-    }
+            if (variables.length === 0) {
+                throw new Error("اكتب أسماء المتغيرات في خانة المحتوى");
+            }
 
-    for (const variable of variables) {
+            for (const variable of variables) {
 
-        if (!/^[\w\u0600-\u06FF]+$/.test(variable)) {
-            throw new Error(`اسم المتغير غير صالح: ${variable}`);
+                if (!/^[\w\u0600-\u06FF]+$/.test(variable)) {
+                    throw new Error(`اسم المتغير غير صالح: ${variable}`);
+                }
+
+                const value = await readConsole(variable);
+
+                if (value === null) {
+                    throw new Error("تم إلغاء الإدخال");
+                }
+
+                const number = Number(value);
+
+                execution.variables[variable] =
+                    value.trim() !== "" && Number.isFinite(number)
+                        ? number
+                        : value;
+            }
+
+            const nextLink = outgoing(node.id)[0];
+
+            if (!nextLink) {
+                throw new Error(
+                    "شكل القراءة غير مرتبط بالعنصر الموالي"
+                );
+            }
+
+            return nextLink.to;
         }
 
-        const value = await readConsole(variable);
+        // أمر الإخراج
+        if (isOutputNode(node)) {
 
-        if (value === null) {
-            throw new Error("تم إلغاء الإدخال");
+            if (!content) {
+                throw new Error("اكتب المحتوى المراد عرضه");
+            }
+
+            const result = evaluateOutput(content);
+            logOutput(result, "result");
+
+            return outgoing(node.id)[0]?.to ?? null;
         }
-
-        const number = Number(value);
-
-        execution.variables[variable] =
-            value.trim() !== "" && Number.isFinite(number)
-                ? number
-                : value;
     }
-
-    const nextLink = outgoing(node.id)[0];
-
-    if (!nextLink) {
-        throw new Error(
-            "شكل القراءة غير مرتبط بالعنصر الموالي"
-        );
-    }
-
-    return nextLink.to;
-}
-
-    // أمر الإخراج
-    if (isOutputNode(node)) {
-
-        if (!content) {
-            throw new Error("اكتب المحتوى المراد عرضه");
-        }
-
-        const result = evaluateOutput(content);
-        logOutput(result, "result");
-
-        return outgoing(node.id)[0]?.to ?? null;
-    }
-}
 
     // المعالجة
     if (node.type === "process") {
@@ -1561,42 +1531,47 @@ function executeForNode(node) {
     }
 
     // القرار
+    // القرار
     if (node.type === "decision") {
 
-    const condition = Boolean(
-        evaluateExpression(node.text)
-    );
+        // تحويل رموز المقارنة إلى صيغة JavaScript
+        let conditionText = node.text
+            .replace(/<>/g, "!=")
+            .replace(/(?<![<>=!])=(?!=)/g, "==");
 
-    const edges = outgoing(node.id);
-
-    const yes = edges.find(
-        e => e.branch === "نعم"
-    );
-
-    const no = edges.find(
-        e => e.branch === "لا"
-    );
-
-    if (!yes || !no) {
-        throw new Error(
-            "يجب ربط مخرجي نعم ولا للشرط"
+        const condition = Boolean(
+            evaluateExpression(conditionText)
         );
+
+        const edges = outgoing(node.id);
+
+        const yes = edges.find(
+            e => e.branch === "نعم"
+        );
+
+        const no = edges.find(
+            e => e.branch === "لا"
+        );
+
+        if (!yes || !no) {
+            throw new Error(
+                "يجب ربط مخرجي نعم ولا للشرط"
+            );
+        }
+
+        logOutput(
+            `الشرط ${node.text} : ${condition ? "نعم" : "لا"
+            }`,
+            "decision-result"
+        );
+
+        return condition ? yes.to : no.to;
     }
 
-    logOutput(
-        `الشرط ${node.text} : ${
-            condition ? "نعم" : "لا"
-        }`,
-        "decision-result"
-    );
-
-    return condition ? yes.to : no.to;
-}
-
     // تنفيذ حلقة POUR
-      if (node.type === "for") {
-         return executeForNode(node);
-      }
+    if (node.type === "for") {
+        return executeForNode(node);
+    }
 
     return outgoing(node.id)[0]?.to ?? null;
 }
@@ -1759,16 +1734,16 @@ function projectData() {
     };
 }
 document.getElementById("saveBtn").addEventListener("click", () => {
-  localStorage.setItem("flowchartDZ_project", JSON.stringify(projectData()));
-  setStatus("تم حفظ المشروع على هذا الجهاز");
+    localStorage.setItem("flowchartDZ_project", JSON.stringify(projectData()));
+    setStatus("تم حفظ المشروع على هذا الجهاز");
 });
 document.getElementById("newBtn").addEventListener("click", () => {
-  if ((nodes.length > 2 || links.length > 1) && !confirm("إنشاء مشروع جديد؟ سيتم استبدال المخطط الحالي.")) return;
-  stopExecution();
-  nextId = 1;
-  clearExecution();
-  document.getElementById("projectName").value = "مخطط جديد";
-  createDefaultProject();
+    if ((nodes.length > 2 || links.length > 1) && !confirm("إنشاء مشروع جديد؟ سيتم استبدال المخطط الحالي.")) return;
+    stopExecution();
+    nextId = 1;
+    clearExecution();
+    document.getElementById("projectName").value = "مخطط جديد";
+    createDefaultProject();
 });
 
 
@@ -1949,35 +1924,35 @@ importFileInput.addEventListener("change", async () => {
 
 
 function loadSavedProject() {
-  const saved = localStorage.getItem("flowchartDZ_project");
-  if (!saved) return;
-  try {
-    const data = JSON.parse(saved);
-    nodes = Array.isArray(data.nodes) ? data.nodes : [];
-    links = Array.isArray(data.links) ? data.links : [];
+    const saved = localStorage.getItem("flowchartDZ_project");
+    if (!saved) return;
+    try {
+        const data = JSON.parse(saved);
+        nodes = Array.isArray(data.nodes) ? data.nodes : [];
+        links = Array.isArray(data.links) ? data.links : [];
 
-    nodes.filter(node => node.type === "input").forEach(node => {
-    const oldText = (node.text || "").trim();
+        nodes.filter(node => node.type === "input").forEach(node => {
+            const oldText = (node.text || "").trim();
 
-    if (!node.ioType) {
-        node.ioType = /^\s*أكتب(?=\s|$)/.test(oldText)
-            ? "output"
-            : "input";
-    }
+            if (!node.ioType) {
+                node.ioType = /^\s*أكتب(?=\s|$)/.test(oldText)
+                    ? "output"
+                    : "input";
+            }
 
-    node.content = getNodeContent(node);
-    updateIONode(node);
-    });
-    normalizeDecisionBranches();
-    normalizeForIncomingLinks();
-    document.getElementById("projectName").value = data.name || "مخططي";
-    nextId = Math.max(0, ...nodes.map(n => n.id)) + 1;
-  } catch { setStatus("تعذر قراءة المشروع المحفوظ"); }
+            node.content = getNodeContent(node);
+            updateIONode(node);
+        });
+        normalizeDecisionBranches();
+        normalizeForIncomingLinks();
+        document.getElementById("projectName").value = data.name || "مخططي";
+        nextId = Math.max(0, ...nodes.map(n => n.id)) + 1;
+    } catch { setStatus("تعذر قراءة المشروع المحفوظ"); }
 }
 function setZoom(value) {
-  zoom = Math.min(1.5, Math.max(0.5, value));
-  canvas.style.transform = `scale(${zoom})`;
-  document.getElementById("zoomLabel").textContent = `${Math.round(zoom * 100)}%`;
+    zoom = Math.min(1.5, Math.max(0.5, value));
+    canvas.style.transform = `scale(${zoom})`;
+    document.getElementById("zoomLabel").textContent = `${Math.round(zoom * 100)}%`;
 }
 document.getElementById("zoomInBtn").addEventListener("click", () => setZoom(zoom + 0.1));
 document.getElementById("zoomOutBtn").addEventListener("click", () => setZoom(zoom - 0.1));
@@ -1985,6 +1960,20 @@ document.getElementById("fitBtn").addEventListener("click", () => setZoom(1));
 
 loadSavedProject();
 render();
+
+// توسيط المخطط في الشاشة عند فتح البرنامج
+function centerView() {
+    const start = findStartNode();
+    const view = document.getElementById("canvasViewport");
+    const el = start && canvas.querySelector(`.node[data-id="${start.id}"]`);
+    if (!el) return;
+    const a = el.getBoundingClientRect();
+    const b = view.getBoundingClientRect();
+    view.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
+    view.scrollTop += a.top - b.top - 40;
+}
+window.addEventListener("load", centerView);
+document.getElementById("fitBtn").addEventListener("click", () => setTimeout(centerView, 220));
 
 nodeTextInput.addEventListener("focus", function () {
 
