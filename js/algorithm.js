@@ -13,6 +13,7 @@ function frExpression(text) {
             .replace(/\|\||\bOR\b/gi, "OU")
             .replace(/!|\bNOT\b/gi, "NON ")
             .replace(/%/g, " mod ")
+            .replace(/\bsqrt\b/gi, "Sqrt")
             .replace(/،/g, ",")
             .replace(/[ \t]+/g, " "))
         .join("");
@@ -98,10 +99,18 @@ function buildAlgorithm() {
     };
     const write = (depth, text) => lines.push("    ".repeat(depth) + text);
     const negate = c => `NON (${c})`;
+    // العملية % (mod) تعمل مع Entier فقط
+    const integersIn = text => {
+        if (!text.includes("%")) return;
+        (text.replace(/"[^"]*"|'[^']*'/g, "").match(/[A-Za-z_\u0600-\u06FF][\w\u0600-\u06FF]*/g) || [])
+            .filter(v => !/^(and|or|not|mod)$/i.test(v))
+            .forEach(v => declare(v, "Entier"));
+    };
 
     function condition(node) {
         const text = node.text.trim();
         if (!text || text === "هل الشرط محقق؟") fail("اكتب الشرط داخل الشكل", node);
+        integersIn(text);
         return frExpression(text);
     }
 
@@ -125,7 +134,7 @@ function buildAlgorithm() {
                     const stay = loop.body.has(yes);
                     write(depth, `Tant que ${stay ? condition(node) : negate(condition(node))} Faire`);
                     emit(stay ? yes : no, new Set([...stops, id]), depth + 1);
-                    write(depth, "Fin Tant que");
+                    write(depth, "FinTantque;");
                     id = stay ? no : yes;
                     continue;
                 }
@@ -140,7 +149,7 @@ function buildAlgorithm() {
                         emit(id, new Set([...stops, latch.id]), depth + 1);
                         once(latch);
                         const c = condition(latch);
-                        write(depth, `Jusqu'à ${yes === id ? negate(c) : c}`);
+                        write(depth, `Jusqu'à ${yes === id ? negate(c) : c};`);
                         id = yes === id ? no : yes;
                         continue;
                     }
@@ -163,7 +172,7 @@ function buildAlgorithm() {
                     write(depth, "Sinon");
                     emit(b, inner, depth + 1);
                 }
-                write(depth, "Fin Si");
+                write(depth, "FinSi;");
                 id = join;
                 continue;
             }
@@ -175,7 +184,7 @@ function buildAlgorithm() {
                 write(depth, `Pour ${node.variable} de ${node.startValue} à ${node.endValue}` +
                     `${step === 1 ? "" : ` (pas = ${step})`} Faire`);
                 emit(body, new Set([...stops, id]), depth + 1);
-                write(depth, "Fin Pour");
+                write(depth, "FinPour;");
                 id = exit;
                 continue;
             }
@@ -184,17 +193,18 @@ function buildAlgorithm() {
                 const content = getNodeContent(node);
                 if (!content) fail("أكمل محتوى الإدخال أو الإخراج", node);
                 if (node.ioType === "output") {
-                    write(depth, `Écrire(${frExpression(content)})`);
+                    write(depth, `Écrire(${frExpression(content)});`);
                 } else {
                     const names = content.split(/[,،]/).map(v => v.trim()).filter(Boolean);
                     names.forEach(n => declare(n, "Réel"));
-                    write(depth, `Lire(${names.join(", ")})`);
+                    write(depth, `Lire(${names.join(", ")});`);
                 }
             } else if (node.type === "process") {
                 const match = node.text.match(/^\s*([\w\u0600-\u06FF]+)\s*(?:←|:=|=)\s*(.+)$/);
                 if (!match) fail("اكتب العملية بالشكل: B = A * 2", node);
                 declare(match[1], /^["']/.test(match[2].trim()) ? "Chaîne de caractères" : "Réel");
-                write(depth, `${match[1]} ← ${frExpression(match[2])}`);
+                integersIn(match[2]);
+                write(depth, `${match[1]} ← ${frExpression(match[2])};`);
             }
 
             id = successors(id)[0] ?? null;
@@ -204,11 +214,13 @@ function buildAlgorithm() {
     emit(first.id, new Set(), 1);
 
     const title = document.getElementById("projectName").value.trim();
-    const name = /^[A-Za-zÀ-ÿ0-9 _-]+$/.test(title) ? title.replace(/\s+/g, "_") : "Exercice";
+    // نفس قاعدة Algo DZ: حروف وأرقام و _ فقط، ويبدأ بحرف
+    const clean = title.replace(/\s+/g, "_").replace(/[^\p{L}\p{M}\p{N}_]/gu, "");
+    const name = /^[\p{L}_]/u.test(clean) ? clean : "Exercice";
 
     const groups = {};
     variables.forEach((type, v) => (groups[type] = groups[type] || []).push(v));
-    const declarations = Object.entries(groups).map(([type, list]) => `    ${list.join(", ")} : ${type}`);
+    const declarations = Object.entries(groups).map(([type, list]) => `    ${list.join(", ")} : ${type};`);
 
     return [
         `Algorithme ${name}`,
