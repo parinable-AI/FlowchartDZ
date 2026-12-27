@@ -233,3 +233,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #algoText{width:100%;direction:ltr;text-align:left;font:14px/1.7 Consolas,"Courier New",monospace;white-space:pre;padding:12px;border:1px solid #cfd8ec;border-radius:9px;background:#f8faff;resize:vertical;max-height:55dvh}
 #algoError{margin:0;color:var(--red);font-weight:600;line-height:1.8}
 #algoError:empty{display:none}
+
+/* الهاتف: لوحة الخصائص تظهر فقط عند تحديد شكل */
+@media (max-width:768px){
+  .properties:has(#propertiesForm.hidden){display:none}
+}
