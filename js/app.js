@@ -2025,3 +2025,23 @@ if ("serviceWorker" in navigator) {
             });
     });
 }
+
+// الضغط على مساحة فارغة يلغي التحديد (فتختفي خصائص العنصر في الهاتف)
+document.getElementById("canvasViewport").addEventListener("click", event => {
+    if (event.target.closest(".node, .insert-point, .decision-port")) return;
+    if (selectedId === null && selectedLinkId === null) return;
+
+    nodeTextInput.blur();
+    selectedId = null;
+    selectedLinkId = null;
+    render();
+});
+
+// بعد ظهور لوحة الخصائص نُبقي الشكل المحدد ظاهراً
+canvas.addEventListener("click", event => {
+    if (!event.target.closest(".node")) return;
+    setTimeout(() => {
+        const el = canvas.querySelector(".node.selected");
+        if (el) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
+}, true);
