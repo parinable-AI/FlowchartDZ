@@ -1186,40 +1186,6 @@ function normalizeDecisionBranches() {
         });
 }
 
-// عندما يصل فرع «لا» من شرط إلى POUR، يكون هو مدخل الحلقة الوحيد.
-// نحذف أي رابط دخول قديم آخر إلى الحلقة حتى لا يظهر سهم زائد من أعلى.
-
-function normalizeForIncomingLinks() {
-    nodes
-        .filter(node => node.type === "for")
-        .forEach(loopNode => {
-
-            // البحث عن رابط «لا» القادم من شكل قرار
-            const validLink = links.find(link => {
-                if (
-                    link.to !== loopNode.id ||
-                    link.branch !== "لا"
-                ) return false;
-
-                const source = nodes.find(
-                    node => node.id === link.from
-                );
-
-                return source && source.type === "decision";
-            });
-
-            // إذا وجدنا رابط الشرط، نحذف جميع مداخل POUR الأخرى
-            if (validLink) {
-                links = links.filter(link =>
-                    link.to !== loopNode.id ||
-                    link.id === validLink.id
-                );
-            }
-        });
-}
-
-
-
 function evaluateExpression(expression) {
     const names = Object.keys(execution.variables);
 
@@ -1299,6 +1265,7 @@ function evaluateOutput(text) {
     const items = [];
     let current = "";
     let quote = null;
+    let depth = 0;
 
     for (const char of text) {
         if ((char === '"' || char === "'")) {
@@ -1308,10 +1275,11 @@ function evaluateOutput(text) {
                 quote = char;
             }
             current += char;
-        } else if ((char === "," || char === "،") && quote === null) {
+        } else if ((char === "," || char === "،") && quote === null && depth === 0) {
             if (current.trim()) items.push(current.trim());
             current = "";
         } else {
+            if (quote === null) depth += char === "(" ? 1 : char === ")" ? -1 : 0;
             current += char;
         }
     }
@@ -1894,7 +1862,7 @@ importFileInput.addEventListener("change", async () => {
 
         // معالجة فروع القرار
         normalizeDecisionBranches();
-        normalizeForIncomingLinks();
+        
 
         // استعادة اسم المشروع
         document.getElementById("projectName").value =
@@ -1944,7 +1912,7 @@ function loadSavedProject() {
             updateIONode(node);
         });
         normalizeDecisionBranches();
-        normalizeForIncomingLinks();
+        
         document.getElementById("projectName").value = data.name || "مخططي";
         nextId = Math.max(0, ...nodes.map(n => n.id)) + 1;
     } catch { setStatus("تعذر قراءة المشروع المحفوظ"); }
@@ -2045,3 +2013,14 @@ canvas.addEventListener("click", event => {
         if (el) el.scrollIntoView({ block: "nearest", inline: "nearest" });
     });
 }, true);
+
+// توسيع مساحة الرسم للمخططات الكبيرة، وتوسيط المخطط بعد فتح ملف
+function fitCanvas() {
+    canvas.style.width = `${Math.max(2000, ...nodes.map(n => n.x + 400))}px`;
+    canvas.style.height = `${Math.max(1600, ...nodes.map(n => n.y + 300))}px`;
+}
+new MutationObserver(fitCanvas).observe(canvas, { childList: true, subtree: true });
+fitCanvas();
+new MutationObserver(() => {
+    if (document.getElementById("statusText").textContent.includes("استيراد")) centerView();
+}).observe(document.getElementById("statusText"), { childList: true, characterData: true, subtree: true });
