@@ -132,7 +132,7 @@ function buildAlgorithm() {
                     once(node);
                     const yes = port(node, "نعم"), no = port(node, "لا");
                     const stay = loop.body.has(yes);
-                    write(depth, `Tant que ${stay ? condition(node) : negate(condition(node))} Faire`);
+                    write(depth, `Tantque ${stay ? condition(node) : negate(condition(node))} Faire`);
                     emit(stay ? yes : no, new Set([...stops, id]), depth + 1);
                     write(depth, "FinTantque;");
                     id = stay ? no : yes;
