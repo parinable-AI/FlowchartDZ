@@ -1,11 +1,13 @@
 
-const CACHE_NAME = "flowchart-dz-v9";
+const CACHE_NAME = "flowchart-dz-v16";
 
 const FILES_TO_CACHE = [
     "./",
     "./index.html",
     "./css/style.css",
     "./js/app.js",
+    "./js/i18n.js",
+    "./js/interpreter.js",
     "./js/algorithm.js",
     "./manifest.json",
     "./icon-192.png",
@@ -22,7 +24,8 @@ const FILES_TO_CACHE = [
 self.addEventListener("install", event => {
     event.waitUntil(
         caches.open(CACHE_NAME).then(cache => {
-            return cache.addAll(FILES_TO_CACHE);
+            // نحمّل النسخ الجديدة من الخادم لا من ذاكرة المتصفح
+            return cache.addAll(FILES_TO_CACHE.map(url => new Request(url, { cache: "reload" })));
         })
     );
 
@@ -35,7 +38,7 @@ self.addEventListener("activate", event => {
         caches.keys().then(keys => {
             return Promise.all(
                 keys
-                    .filter(key => key !== CACHE_NAME)
+                    .filter(key => key.startsWith("flowchart-dz-") && key !== CACHE_NAME)
                     .map(key => caches.delete(key))
             );
         })
