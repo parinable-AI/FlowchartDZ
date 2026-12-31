@@ -142,9 +142,24 @@ function nodeSize(node) {
     return { w: 150, h: 62 };
 }
 
+// إذا كتب المستخدم القوسين بنفسه لا نكررهما
+function withoutOuterParens(text) {
+    const value = text.trim();
+    if (!value.startsWith("(") || !value.endsWith(")")) return value;
+    let depth = 0, quote = null;
+    for (let i = 0; i < value.length; i++) {
+        const c = value[i];
+        if (quote) { if (c === quote) quote = null; }
+        else if (c === '"' || c === "'") quote = c;
+        else if (c === "(") depth++;
+        else if (c === ")" && --depth === 0 && i < value.length - 1) return value;
+    }
+    return value.slice(1, -1).trim();
+}
+
 function getNodeContent(node) {
     if (typeof node.content === "string") {
-        return node.content;
+        return withoutOuterParens(node.content);
     }
 
     const oldText = (node.text || "").trim();
@@ -153,10 +168,7 @@ function getNodeContent(node) {
         return "";
     }
 
-    return oldText.replace(
-        /^(إقرأ|اقرأ|أقرأ|أكتب)\s*/i,
-        ""
-    ).trim();
+    return withoutOuterParens(oldText.replace(/^(إقرأ|اقرأ|أقرأ|أكتب)\s*/i, ""));
 }
 
 function getDisplayText(node) {
@@ -169,7 +181,9 @@ function getDisplayText(node) {
     const content = getNodeContent(node);
     const prefix = node.ioType === "output" ? "أكتب" : "إقرأ";
 
-    return content ? `${prefix} ${content}` : prefix;
+    // نعزل المحتوى حتى يُقرأ من اليسار إلى اليمين داخل القوسين
+    const gap = content.length > 12 ? "\n" : " "; // المحتوى الطويل في سطر مستقل
+    return content ? `${prefix}${gap}\u2066(${content})\u2069` : prefix;
 }
 
 function updateIONode(node) {
@@ -178,7 +192,7 @@ function updateIONode(node) {
     const content = getNodeContent(node);
     const prefix = node.ioType === "output" ? "أكتب" : "إقرأ";
 
-    node.text = content ? `${prefix} ${content}` : prefix;
+    node.text = content ? `${prefix} (${content})` : prefix;
 }
 
 function centerOf(node) {
@@ -1036,20 +1050,12 @@ function updateProperties() {
     if (node.type === "input") {
         // دعم المخططات القديمة
         if (!node.ioType) {
-            node.ioType = /^\s*أكتب(?=\s|$)/.test(node.text || "")
+            node.ioType = /^\s*أكتب(?=\s|\(|$)/.test(node.text || "")
                 ? "output"
                 : "input";
         }
 
-        if (node.content === undefined) {
-            node.content = (node.text || "")
-                .replace(/^\s*(إقرأ|اقرأ|أقرأ|أكتب)\s*/i, "")
-                .trim();
-
-            if (node.text === "إدخال / إخراج") {
-                node.content = "";
-            }
-        }
+        if (node.content === undefined) node.content = getNodeContent(node);
 
         ioOptions.classList.remove("hidden");
         ioTypeInput.value = node.ioType;
@@ -1891,7 +1897,7 @@ importFileInput.addEventListener("change", async () => {
             const oldText = (node.text || "").trim();
 
             if (!node.ioType) {
-                node.ioType = /^\s*أكتب(?=\s|$)/.test(oldText)
+                node.ioType = /^\s*أكتب(?=\s|\(|$)/.test(oldText)
                     ? "output"
                     : "input";
             }
@@ -1943,7 +1949,7 @@ function loadSavedProject() {
             const oldText = (node.text || "").trim();
 
             if (!node.ioType) {
-                node.ioType = /^\s*أكتب(?=\s|$)/.test(oldText)
+                node.ioType = /^\s*أكتب(?=\s|\(|$)/.test(oldText)
                     ? "output"
                     : "input";
             }
