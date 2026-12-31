@@ -227,6 +227,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #connectBtn:hover{filter:brightness(.93)}
 #connectBtn.active{background:#2456e6;border-color:#2456e6;color:#fff}
 
+.symbol-bar{display:flex;flex-wrap:wrap;gap:4px;direction:ltr}
+.symbol-bar button{min-width:30px;padding:3px 7px;border:1px solid var(--line);border-radius:7px;background:#fff;font:600 13px Consolas,monospace}
+.symbol-bar button:hover{background:#e8efff}
+@media (max-width:768px){.symbol-bar{flex-wrap:nowrap;overflow-x:auto}.symbol-bar button{flex:none}}
+
 /* الترجمة إلى خوارزمية */
 #algoBtn{background:#c4b5fd;color:#2a1766}
 #algoModal .modal-box{width:520px}
@@ -238,3 +243,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media (max-width:768px){
   .properties:has(#propertiesForm.hidden){display:none}
 }
+
+/* الواجهة الفرنسية: من اليسار إلى اليمين */
+html[dir="ltr"] .brand h1{text-align:left}
+html[dir="ltr"] .sidebar{border-left:0;border-right:1px solid var(--line)}
+html[dir="ltr"] .properties{border-right:0;border-left:1px solid var(--line)}
+html[dir="ltr"] .shape-button,html[dir="ltr"] .tool-button{text-align:left}
+html[dir="ltr"] .canvas{transform-origin:top left}
+html[dir="ltr"] .empty-hint{right:auto;left:120px}
+html[dir="ltr"] #fcTerminal{direction:ltr;text-align:left}
+html[dir="ltr"] #fcOutput .output-line{text-align:left}
+@media (max-width:768px){html[dir="ltr"] .sidebar,html[dir="ltr"] .properties{border-left:0;border-right:0}}
+
+/* نافذة الكتابة في الأشكال */
+#editModal textarea,#editModal select{width:100%;padding:9px 12px;border:1px solid #cfd8ec;border-radius:9px;background:#fff;font:inherit;font-size:15px}
+#editModal textarea{unicode-bidi:plaintext;resize:vertical}
+#editIoBox label{display:block}
+#editModal .symbol-bar{flex-wrap:wrap}
+.node{touch-action:none}
