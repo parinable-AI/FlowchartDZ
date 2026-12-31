@@ -141,7 +141,7 @@ function text(value) {
     const s = String(value);
     if (["بداية", "نهاية", "عملية", "هل الشرط محقق؟", "بداية / نهاية", "إدخال / إخراج", "إقرأ", "أكتب"].includes(s.trim()))
         return FR[s.trim()];
-    return s.replace(/^(إقرأ|أكتب) /, (m, w) => `${FR[w]} `);
+    return s.replace(/^(إقرأ|أكتب)(\s)/, (m, w, gap) => `${FR[w]}${gap}`);
 }
 
 window.I18N = { lang, tr, text };
