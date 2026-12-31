@@ -34,6 +34,7 @@ let connectMode = false;
 let connectFrom = null;
 let connectBranch = null;
 let editingForNodeId = null;
+let lastTap = null;
 
 const typeNames = {
     start: "بداية / نهاية",
@@ -49,6 +50,16 @@ const forVariableInput = document.getElementById("forVariable");
 const forStartInput = document.getElementById("forStart");
 const forEndInput = document.getElementById("forEnd");
 const forStepInput = document.getElementById("forStep");
+
+// خانات الحلقة تقبل أسماء المتغيرات: لوحة مفاتيح كاملة في الهاتف، حتى مع صفحة قديمة مخزنة
+[forStartInput, forEndInput, forStepInput].forEach(input => {
+    input.type = "text";
+    input.inputMode = "text";
+    input.dir = "ltr";
+    input.autocomplete = "off";
+    input.setAttribute("autocapitalize", "none");
+    input.spellcheck = false;
+});
 
 function openForModal(node = null) {
     editingForNodeId = node ? node.id : null;
@@ -76,24 +87,21 @@ document.getElementById("saveForBtn")
     .addEventListener("click", () => {
 
         const variable = forVariableInput.value.trim();
-        const start = Number(forStartInput.value);
-        const end = Number(forEndInput.value);
-        const step = Number(forStepInput.value);
+        const bound = input => {
+            const text = input.value.trim().replace(/;+$/, "");
+            return text !== "" && Number.isFinite(Number(text)) ? Number(text) : text;
+        };
+        const start = bound(forStartInput);
+        const end = bound(forEndInput);
+        const step = bound(forStepInput);
 
         if (!/^[a-zA-Z_\u0600-\u06FF][\w\u0600-\u06FF]*$/.test(variable)) {
             alert("اسم العداد غير صالح");
             return;
         }
 
-        if (
-            forStartInput.value === "" ||
-            forEndInput.value === "" ||
-            forStepInput.value === "" ||
-            !Number.isFinite(start) ||
-            !Number.isFinite(end) ||
-            !Number.isFinite(step)
-        ) {
-            alert("يرجى إدخال قيم رقمية صحيحة");
+        if (start === "" || end === "" || step === "") {
+            alert("يرجى إدخال القيمة الابتدائية والنهائية والخطوة");
             return;
         }
 
@@ -118,7 +126,7 @@ document.getElementById("saveForBtn")
         node.stepValue = step;
 
         node.text =
-            `POUR ${variable}\n${start} → ${end}\nPAS ${step}`;
+            `POUR ${variable} ← ${start} à ${end}\nPAS ${step}`;
 
         closeForModal();
         render();
@@ -152,6 +160,10 @@ function getNodeContent(node) {
 }
 
 function getDisplayText(node) {
+    if (node.type === "for" && node.variable) {
+        return `POUR ${node.variable} ← ${node.startValue} à ${node.endValue}\nPAS ${node.stepValue}`;
+    }
+
     if (node.type !== "input") return node.text || "";
 
     const content = getNodeContent(node);
@@ -187,6 +199,22 @@ function linkGeometry(link) {
     const bc = centerOf(b);
     const s = nodeSize(a);
 
+    // سهم التكرار الفارغ: من أسفل POUR إلى يساره ثم يعود إلى أعلاه
+    if (a === b) {
+        const start = { x: a.x + 48, y: a.y + s.h };
+        const end = { x: ac.x, y: a.y };
+        const routeX = a.x - 46;
+        return {
+            start,
+            end,
+            routeX,
+            routeY: a.y - 14,
+            drop: start.y + 40,
+            mid: { x: routeX, y: ac.y },
+            returnRoute: true
+        };
+    }
+
     // مسار العودة إلى عنصر سابق في المخطط
     if (b.y < a.y) {
         const targetSize = nodeSize(b);
@@ -218,13 +246,15 @@ function linkGeometry(link) {
             ? Math.min(a.x, b.x) - 50
             : Math.max(a.x + s.w, b.x + targetSize.w) + 50;
 
-        const routeY = b.y - 30;
+        const routeY = b.y - (b.type === "for" ? 14 : 30);
 
         return {
             start,
             end,
             routeX,
             routeY,
+            // ننزل قليلاً قبل الانعطاف حتى لا يلتصق السهم بحافة الشكل
+            drop: isDecisionBranch ? start.y : start.y + 24,
             mid: {
                 x: routeX,
                 y: (start.y + routeY) / 2
@@ -431,7 +461,19 @@ function addNode(type, x, y) {
     return node;
 }
 
+// كل حلقة POUR لها سهم تكرار يخرج منها ويعود إليها ما دام جسمها فارغاً
+function ensureLoops() {
+    nodes.filter(n => n.type === "for").forEach(n => {
+        if (!links.some(l => l.from === n.id && l.branch === "جسم التكرار")) {
+            links.push({ id: Date.now() + Math.random(), from: n.id, to: n.id, branch: "جسم التكرار" });
+        }
+    });
+}
+
+const isSelfLoop = link => link.from === link.to;
+
 function render() {
+    ensureLoops();
     canvas.querySelectorAll(
         ".node, .insert-point, .decision-port, .for-port"
     ).forEach(el => el.remove());
@@ -453,7 +495,8 @@ function render() {
         if (g.returnRoute) {
             path.setAttribute("d", `
         M ${g.start.x} ${g.start.y}
-        L ${g.routeX} ${g.start.y}
+        L ${g.start.x} ${g.drop}
+        L ${g.routeX} ${g.drop}
         L ${g.routeX} ${g.routeY}
         L ${g.end.x} ${g.routeY}
         L ${g.end.x} ${g.end.y}
@@ -505,7 +548,7 @@ function render() {
         svg.appendChild(hit);
 
         // تسمية فرع القرار
-        if (link.branch) {
+        if (link.branch && nodes.find(n => n.id === link.from).type !== "for") {
             const label = document.createElementNS(
                 "http://www.w3.org/2000/svg",
                 "text"
@@ -586,7 +629,7 @@ function render() {
                     }
 
                     if (source && branch && links.some(l =>
-                        l.from === source.id && l.branch === branch
+                        l.from === source.id && l.branch === branch && !isSelfLoop(l)
                     )) {
                         setStatus("هذا المخرج مرتبط بالفعل.");
                         return;
@@ -599,6 +642,11 @@ function render() {
                             !(link.from === source.id && !link.branch)
                         );
                     }
+
+                    // الربط الجديد بمخرج التكرار يعوّض سهم التكرار الفارغ
+                    links = links.filter(link => !(
+                        link.from === connectFrom && isSelfLoop(link) && link.branch === branch
+                    ));
 
                     // إضافة الرابط الجديد
                     links.push({
@@ -632,10 +680,8 @@ function render() {
                 }
             } else {
                 selectedId = node.id;
-
-                if (node.type === "for") {
-                    openForModal(node);
-                }
+                lastTap = { id: node.id, x: event.clientX, y: event.clientY, time: Date.now() };
+                setStatus("انقر مرتين على الشكل للكتابة فيه");
             }
 
             selectedId = node.id;
@@ -768,7 +814,8 @@ function render() {
 
                 const existing = links.find(link =>
                     link.from === node.id &&
-                    link.branch === port.branch
+                    link.branch === port.branch &&
+                    !isSelfLoop(link)
                 );
 
                 if (existing) {
@@ -814,11 +861,29 @@ function insertNodeIntoLink(linkId, type) {
             type === "for" ? { w: 160, h: 85 } :
                 { w: 150, h: 62 };
 
-    const node = addNode(
-        type,
-        g.mid.x - size.w / 2,
-        g.mid.y - size.h / 2
-    );
+    let x = g.mid.x - size.w / 2;
+    let y = g.mid.y - size.h / 2;
+
+    // داخل جسم الحلقة: الشكل الأول على يسار POUR، وما بعده أسفل سابقه
+    const source = nodes.find(n => n.id === old.from);
+    const target = nodes.find(n => n.id === old.to);
+    if (isSelfLoop(old)) {
+        x = Math.max(60, source.x - 190);
+        y = source.y + 150;
+    } else if (target.type === "for" && g.returnRoute) {
+        x = source.x;
+        y = source.y + nodeSize(source).h + 60;
+    } else if (target.y > source.y) {
+        // نفسح مكاناً للشكل الجديد بإنزال ما تحته
+        y = Math.max(y, source.y + nodeSize(source).h + 45);
+        const shift = y + size.h + 55 - target.y;
+        if (shift > 0) {
+            const limit = target.y;
+            nodes.filter(n => n.y >= limit).forEach(n => n.y += shift);
+        }
+    }
+
+    const node = addNode(type, x, y);
 
     // الاحتفاظ بفرع الرابط الأصلي في مدخل الشكل الجديد
     const incoming = {
@@ -842,7 +907,7 @@ function insertNodeIntoLink(linkId, type) {
 
     if (type === "for") {
         openForModal(node);
-        setStatus("تم إدراج POUR. اضبط قيم الحلقة ثم اربط جسم التكرار.");
+        setStatus("تم إدراج POUR. اضبط قيم الحلقة، ثم اسحب الأشكال إلى + على سهم التكرار.");
     } else {
         setStatus(`تم إدراج ${typeNames[type]} في المسار`);
     }
@@ -1022,7 +1087,7 @@ nodeTextInput.addEventListener("input", () => {
             `.node[data-id="${node.id}"]`
         );
 
-        if (el) el.textContent = node.text;
+        if (el) el.textContent = node.type === "for" ? getDisplayText(node) : node.text;
     }
 });
 
@@ -1079,6 +1144,11 @@ document.getElementById("deleteBtn").addEventListener("click", () => {
 
     // حذف السهم المحدد فقط
     if (selectedLinkId !== null) {
+
+        if (links.some(l => l.id === selectedLinkId && isSelfLoop(l))) {
+            setStatus("سهم التكرار جزء من حلقة POUR ولا يُحذف");
+            return;
+        }
 
         links = links.filter(l => l.id !== selectedLinkId);
 
@@ -1186,65 +1256,58 @@ function normalizeDecisionBranches() {
         });
 }
 
-function evaluateExpression(expression) {
-    const names = Object.keys(execution.variables);
-
-    let expr = expression.trim()
-        .replace(/×/g, "*")
-        .replace(/÷/g, "/")
-        .replace(/\bAND\b/gi, "&&")
-        .replace(/\bOR\b/gi, "||")
-        .replace(/\bNOT\b/gi, "!");
-
-    // الدوال الرياضية المسموح بها
-    const mathFunctions = [
-        "sqrt", "abs", "pow",
-        "sin", "cos", "tan",
-        "asin", "acos", "atan",
-        "log", "log10", "exp",
-        "floor", "ceil", "round",
-        "min", "max"
-    ];
-
-    // السماح بأسماء الدوال الرياضية فقط
-    const functionPattern = new RegExp(
-        "\\b(" + mathFunctions.join("|") + ")\\s*(?=\\()",
-        "gi"
-    );
-
-    const usedFunctions = expr.match(functionPattern) || [];
-
-    usedFunctions.forEach(name => {
-        const cleanName = name.replace(/\s+/g, "");
-        expr = expr.replace(
-            new RegExp("\\b" + cleanName + "\\s*(?=\\()", "gi"),
-            "Math." + cleanName
-        );
-    });
-
-    // السماح بالتعابير الحسابية والمنطقية
-    if (!/^[\w\u0600-\u06FF\s+\-*/%().<>=!&|,]+$/.test(expr)) {
-        throw new Error("صيغة التعبير غير مدعومة");
-    }
-
-    const values = names.map(name => execution.variables[name]);
-
-    const fn = new Function(
-        ...names,
-        `"use strict"; return (${expr});`
-    );
-
-    return fn(...values);
+// توحيد الكتابات القديمة (== و && و % و pow) مع رموز Algo DZ
+function unifySymbols(text) {
+    return String(text).trim().replace(/;+$/, "")
+        .split(/("[^"]*"|'[^']*')/)
+        .map((part, i) => i % 2 ? part : part
+            .replace(/==/g, "=")
+            .replace(/&&/g, " ET ")
+            .replace(/\|\|/g, " OU ")
+            .replace(/!(?!=)/g, " NON ")
+            .replace(/%/g, " mod ")
+            .replace(/\bAND\b/gi, "ET")
+            .replace(/\bOR\b/gi, "OU")
+            .replace(/\bNOT\b/gi, "NON")
+            .replace(/\bfloor(?=\s*\()/gi, "ent")
+            .replace(/\bMath\./g, ""))
+        .join("");
 }
 
+// pow(a, b) تُكتب (a)^(b)
+function withoutPow(text) {
+    let match;
+    while ((match = /\bpow\s*\(/i.exec(text))) {
+        let depth = 1, comma = -1, i = match.index + match[0].length;
+        const from = i;
+        for (; i < text.length && depth; i++) {
+            if (text[i] === "(") depth++;
+            else if (text[i] === ")") depth--;
+            else if (text[i] === "," && depth === 1) comma = i;
+        }
+        if (depth || comma < 0) break;
+        text = text.slice(0, match.index) +
+            `((${text.slice(from, comma)})^(${text.slice(comma + 1, i - 1)}))` + text.slice(i);
+    }
+    return text;
+}
+
+function evaluateExpression(expression) {
+    return Algo.calculate(withoutPow(unifySymbols(expression)), execution.variables);
+}
+
+// أسماء المتغيرات لا تفرّق بين الأحرف الكبيرة والصغيرة، كما في Algo DZ
+function setVariable(name, value) {
+    const old = Object.keys(execution.variables).find(k => k.toLowerCase() === name.toLowerCase());
+    execution.variables[old || name] = value;
+}
 
 function assignStatement(statement) {
-    const match = statement.match(/^\s*([\w\u0600-\u06FF]+)\s*(?:←|:=|=)\s*(.+)$/);
-    if (!match) throw new Error("اكتب العملية بالشكل: B = A * 2");
+    const match = statement.match(/^\s*([\p{L}_][\p{L}\p{M}\p{N}_]*)\s*(?:←|<-|:=|=)\s*(.+)$/u);
+    if (!match) throw new Error("اكتب العملية بالشكل: B ← A * 2");
     const variable = match[1];
     const value = evaluateExpression(match[2]);
-    execution.variables[variable] = value;
-    logOutput(`${variable} = ${value}`, "variable");
+    setVariable(variable, value);
 }
 
 function isInputNode(node) {
@@ -1289,14 +1352,9 @@ function evaluateOutput(text) {
     return items.map(item => {
         item = item.trim();
 
-        if (
-            (item.startsWith('"') && item.endsWith('"')) ||
-            (item.startsWith("'") && item.endsWith("'"))
-        ) {
-            return item.slice(1, -1);
-        }
+        if (/^("[^"]*"|'[^']*')$/.test(item)) return item.slice(1, -1);
 
-        return evaluateExpression(item);
+        return Algo.format(evaluateExpression(item.replace(/;+$/, "")));
     }).join(" ");
 }
 
@@ -1317,20 +1375,21 @@ function executeForNode(node) {
     }
 
     const variable = node.variable;
-    const start = Number(node.startValue);
-    const end = Number(node.endValue);
-    const step = Number(node.stepValue);
 
     if (!variable) {
         throw new Error("اسم العداد غير محدد.");
     }
 
-    if (
-        !Number.isFinite(start) ||
-        !Number.isFinite(end) ||
-        !Number.isFinite(step)
-    ) {
-        throw new Error("قيم حلقة POUR يجب أن تكون أرقاماً صحيحة.");
+    // القيم أعداد أو تعابير مثل n أو n - 1، وتُحسب عند دخول الحلقة
+    const bounds = execution.loops[node.id] || {
+        start: Number(evaluateExpression(String(node.startValue))),
+        end: Number(evaluateExpression(String(node.endValue))),
+        step: Number(evaluateExpression(String(node.stepValue)))
+    };
+    const { start, end, step } = bounds;
+
+    if (![start, end, step].every(Number.isInteger)) {
+        throw new Error("قيم حلقة POUR يجب أن تكون أعداداً صحيحة.");
     }
 
     if (step === 0) {
@@ -1342,6 +1401,9 @@ function executeForNode(node) {
 
     if (!loop) {
         loop = {
+            start,
+            end,
+            step,
             value: start,
             iterations: 0,
             initialized: true
@@ -1366,12 +1428,6 @@ function executeForNode(node) {
     }
 
     const current = loop.value;
-    execution.variables[variable] = current;
-
-    logOutput(
-        `${variable} = ${current}`,
-        "variable"
-    );
 
     // اختبار حدود الحلقة
     const epsilon = 1e-12;
@@ -1381,21 +1437,13 @@ function executeForNode(node) {
         : current >= end - epsilon;
 
     if (condition) {
-        logOutput(
-            `دورة POUR رقم ${loop.iterations}`,
-            "decision-result"
-        );
+        setVariable(variable, current);
 
         return bodyLink.to;
     }
 
     // انتهت الحلقة
     delete execution.loops[node.id];
-
-    logOutput(
-        `انتهت حلقة POUR. قيمة ${variable} النهائية = ${current}`,
-        "success"
-    );
 
     return exitLink.to;
 }
@@ -1405,8 +1453,6 @@ function executeForNode(node) {
 async function executeNode(node) {
     execution.visited.add(node.id);
     execution.currentId = node.id;
-
-    logOutput(`▶ ${node.text}`, "current");
 
     if (node.type === "start") {
 
@@ -1459,12 +1505,15 @@ async function executeNode(node) {
                     throw new Error("تم إلغاء الإدخال");
                 }
 
-                const number = Number(value);
+                const typed = value.trim();
+                const number = Number(typed.replace(",", "."));
+                const word = typed.toLowerCase();
 
-                execution.variables[variable] =
-                    value.trim() !== "" && Number.isFinite(number)
-                        ? number
-                        : value;
+                setVariable(variable,
+                    typed !== "" && Number.isFinite(number) ? number
+                        : word === "vrai" ? true
+                        : word === "faux" ? false
+                        : value);
             }
 
             const nextLink = outgoing(node.id)[0];
@@ -1502,14 +1551,11 @@ async function executeNode(node) {
     // القرار
     if (node.type === "decision") {
 
-        // تحويل رموز المقارنة إلى صيغة JavaScript
-        let conditionText = node.text
-            .replace(/<>/g, "!=")
-            .replace(/(?<![<>=!])=(?!=)/g, "==");
+        const condition = evaluateExpression(node.text);
 
-        const condition = Boolean(
-            evaluateExpression(conditionText)
-        );
+        if (typeof condition !== "boolean") {
+            throw new Error("الشرط يجب أن يكون منطقياً (مثل x > 0)");
+        }
 
         const edges = outgoing(node.id);
 
@@ -1526,12 +1572,6 @@ async function executeNode(node) {
                 "يجب ربط مخرجي نعم ولا للشرط"
             );
         }
-
-        logOutput(
-            `الشرط ${node.text} : ${condition ? "نعم" : "لا"
-            }`,
-            "decision-result"
-        );
 
         return condition ? yes.to : no.to;
     }
@@ -1605,7 +1645,6 @@ async function stepExecution() {
             execution.nextId = start.id;
             outputBox.innerHTML = "";
             terminalOutput.innerHTML = "";
-            logOutput("بدء تنفيذ المخطط…", "system");
         }
         const id = execution.nextId;
         if (id === null) return false;
@@ -1616,7 +1655,8 @@ async function stepExecution() {
         execution.nextId = next;
         render();
         if (next === null) {
-            logOutput("✓ انتهى تنفيذ المخطط بنجاح", "success");
+            // رسالة النهاية تظهر فقط إن لم تكن هناك نتائج
+            if (!terminalOutput.children.length) logOutput("✓ انتهى تنفيذ المخطط بنجاح", "success");
             stopExecution();
             return false;
         }
@@ -2008,10 +2048,11 @@ document.getElementById("canvasViewport").addEventListener("click", event => {
 // بعد ظهور لوحة الخصائص نُبقي الشكل المحدد ظاهراً
 canvas.addEventListener("click", event => {
     if (!event.target.closest(".node")) return;
+    // ننتظر مهلة النقر المزدوج حتى لا يتحرك الشكل بين النقرتين
     setTimeout(() => {
         const el = canvas.querySelector(".node.selected");
         if (el) el.scrollIntoView({ block: "nearest", inline: "nearest" });
-    });
+    }, 500);
 }, true);
 
 // توسيع مساحة الرسم للمخططات الكبيرة، وتوسيط المخطط بعد فتح ملف
@@ -2022,5 +2063,175 @@ function fitCanvas() {
 new MutationObserver(fitCanvas).observe(canvas, { childList: true, subtree: true });
 fitCanvas();
 new MutationObserver(() => {
-    if (document.getElementById("statusText").textContent.includes("استيراد")) centerView();
+    if (document.getElementById("statusText").textContent.match(/استيراد|importé/)) centerView();
 }).observe(document.getElementById("statusText"), { childList: true, characterData: true, subtree: true });
+
+// أزرار الرموز نفسها المستعملة في Algo DZ
+function addSymbolBar(target) {
+    const bar = document.createElement("div");
+    bar.className = "symbol-bar";
+    ["←", "+", "-", "*", "/", "^", "Sqrt()", "()", "=", "<>", "<", ">", "<=", ">=", "ET", "OU", "NON", "div", "mod"]
+        .forEach(symbol => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = symbol === "Sqrt()" ? "√ Sqrt" : symbol;
+            b.addEventListener("pointerdown", e => e.preventDefault());
+            b.addEventListener("click", () => {
+                const word = /^[A-Za-z]+$/.test(symbol) ? ` ${symbol} ` : symbol;
+                const at = target.selectionStart;
+                target.focus();
+                target.setRangeText(word, at, target.selectionEnd, "end");
+                if (word.endsWith("()")) target.selectionStart = target.selectionEnd = at + word.length - 1;
+                target.dispatchEvent(new Event("input", { bubbles: true }));
+                target.dispatchEvent(new Event("change", { bubbles: true }));
+            });
+            bar.appendChild(b);
+        });
+    target.insertAdjacentElement("afterend", bar);
+}
+addSymbolBar(nodeTextInput);
+
+// محتوى شكل POUR يُعدَّل من نافذته (تفتح بالنقر المزدوج)
+(function () {
+    const label = propertiesForm.querySelector('label[for="nodeText"]');
+    const bar = propertiesForm.querySelector(".symbol-bar");
+    const update = updateProperties;
+    updateProperties = function () {
+        update();
+        const node = nodes.find(n => n.id === selectedId);
+        const isFor = node?.type === "for";
+        [label, nodeTextInput, bar].forEach(el => el && el.classList.toggle("hidden", isFor));
+        if (node && I18N.lang === "fr") {
+            nodeTypeInput.value = I18N.tr(typeNames[node.type]);
+            // النص الافتراضي لا يُعرض داخل خانة الكتابة
+            if (I18N.text(nodeTextInput.value) !== nodeTextInput.value && !["start", "input"].includes(node.type))
+                nodeTextInput.value = "";
+        }
+    };
+
+    // عرض محتوى الأشكال بلغة البرنامج
+    const display = getDisplayText;
+    getDisplayText = node => I18N.text(display(node));
+})();
+
+// زر تغيير اللغة
+(function () {
+    const button = document.createElement("button");
+    button.id = "langBtn";
+    button.type = "button";
+    button.className = "btn btn-light";
+    button.textContent = I18N.lang === "fr" ? "العربية" : "Français";
+    button.setAttribute("translate", "no");
+    button.addEventListener("click", () => {
+        try {
+            localStorage.setItem("flowchartDZ_project", JSON.stringify(projectData()));
+            localStorage.setItem("flowchartDZ_lang", I18N.lang === "fr" ? "ar" : "fr");
+        } catch {
+            alert("تعذر حفظ اللغة على هذا الجهاز");
+            return;
+        }
+        location.reload();
+    });
+    document.querySelector(".top-actions").prepend(button);
+    render();
+})();
+
+// ---------------- الكتابة في الأشكال بالنقر المزدوج ----------------
+const editModal = document.createElement("div");
+editModal.id = "editModal";
+editModal.className = "modal-overlay hidden";
+editModal.innerHTML = `<form class="modal-box">
+  <div class="modal-header"><h2 id="editTitle"></h2><button type="button" class="modal-close" aria-label="إغلاق">×</button></div>
+  <div class="modal-body">
+    <div id="editIoBox"><label for="editIoType">نوع العملية</label>
+      <select id="editIoType"><option value="input">إقرأ</option><option value="output">أكتب</option></select></div>
+    <label for="editText">المحتوى</label>
+    <textarea id="editText" rows="3" spellcheck="false"></textarea>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn btn-light" id="editCancel">إلغاء</button>
+    <button type="submit" class="btn btn-primary">تأكيد</button>
+  </div></form>`;
+document.body.appendChild(editModal);
+const editText = document.getElementById("editText");
+const editIoType = document.getElementById("editIoType");
+addSymbolBar(editText);
+let editingNodeId = null;
+
+function editHint(node) {
+    if (node.type === "process") return "مثلاً: S ← S + i";
+    if (node.type === "decision") return "مثلاً: x > 0";
+    if (node.type === "start") return "بداية / نهاية";
+    return editIoType.value === "output" ? 'مثلاً: "S = ", S' : "مثلاً: a, b";
+}
+
+function openEditor(node) {
+    if (node.type === "for") {
+        openForModal(node);
+        return;
+    }
+    editingNodeId = node.id;
+    const isIO = node.type === "input";
+    document.getElementById("editIoBox").classList.toggle("hidden", !isIO);
+    document.getElementById("editTitle").textContent = I18N.tr(typeNames[node.type]);
+    editIoType.value = node.ioType || "input";
+    let value = isIO ? getNodeContent(node) : node.text;
+    // النص الافتراضي لا نعرضه حتى يكتب المستخدم مباشرة
+    if (node.type === "process" && value === "عملية" || node.type === "decision" && value === "هل الشرط محقق؟") value = "";
+    editText.value = value;
+    editText.placeholder = I18N.tr(editHint(node));
+    editModal.classList.remove("hidden");
+    editText.focus();
+    editText.select();
+}
+
+function closeEditor() {
+    editModal.classList.add("hidden");
+    editingNodeId = null;
+}
+
+editModal.querySelector("form").addEventListener("submit", event => {
+    event.preventDefault();
+    const node = nodes.find(n => n.id === editingNodeId);
+    if (node) {
+        const value = editText.value.trim();
+        if (node.type === "input") {
+            node.ioType = editIoType.value;
+            node.content = value;
+            updateIONode(node);
+        } else if (value) {
+            node.text = value;
+        }
+    }
+    closeEditor();
+    render();
+});
+editIoType.addEventListener("change", () => {
+    const node = nodes.find(n => n.id === editingNodeId);
+    if (node) editText.placeholder = I18N.tr(editHint(node));
+});
+// Enter يؤكد، و Shift+Enter سطر جديد
+editText.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        editModal.querySelector("form").requestSubmit();
+    }
+});
+editModal.querySelector(".modal-close").addEventListener("click", closeEditor);
+document.getElementById("editCancel").addEventListener("click", closeEditor);
+document.addEventListener("keydown", event => { if (event.key === "Escape") closeEditor(); });
+
+// النقرة الثانية في المكان نفسه تفتح نافذة الكتابة، حتى لو تحركت اللوحات بعد الأولى
+document.addEventListener("click", event => {
+    const tap = lastTap;
+    if (!tap || connectMode || event.target.closest(".decision-port, .insert-point, .modal-overlay")) return;
+    if (Date.now() - tap.time > 450 || Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 30) return;
+    lastTap = null;
+    const node = nodes.find(n => n.id === tap.id);
+    if (!node) return;
+    event.preventDefault();
+    event.stopPropagation();
+    selectedId = node.id;
+    render();
+    openEditor(node);
+}, true);
