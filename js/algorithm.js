@@ -2,7 +2,7 @@
 
 // تحويل رموز التعبير، دون المساس بالنصوص المكتوبة بين علامتي التنصيص
 function frExpression(text) {
-    return String(text).trim()
+    return withoutPow(String(text).trim().replace(/;+$/, ""))
         .split(/("[^"]*"|'[^']*')/)
         .map((part, i) => i % 2 ? part : part
             .replace(/<>|!=/g, "≠")
@@ -13,6 +13,7 @@ function frExpression(text) {
             .replace(/\|\||\bOR\b/gi, "OU")
             .replace(/!|\bNOT\b/gi, "NON ")
             .replace(/%/g, " mod ")
+            .replace(/\bfloor(?=\s*\()/gi, "ent")
             .replace(/\bsqrt\b/gi, "Sqrt")
             .replace(/،/g, ",")
             .replace(/[ \t]+/g, " "))
@@ -101,9 +102,9 @@ function buildAlgorithm() {
     const negate = c => `NON (${c})`;
     // العملية % (mod) تعمل مع Entier فقط
     const integersIn = text => {
-        if (!text.includes("%")) return;
+        if (!/%|\bmod\b|\bdiv\b/i.test(text)) return;
         (text.replace(/"[^"]*"|'[^']*'/g, "").match(/[A-Za-z_\u0600-\u06FF][\w\u0600-\u06FF]*/g) || [])
-            .filter(v => !/^(and|or|not|mod)$/i.test(v))
+            .filter(v => !/^(and|or|not|mod|div|et|ou|non)$/i.test(v))
             .forEach(v => declare(v, "Entier"));
     };
 
@@ -181,7 +182,11 @@ function buildAlgorithm() {
                 const body = port(node, "جسم التكرار"), exit = port(node, "خروج");
                 const step = Number(node.stepValue);
                 declare(node.variable, "Entier");
-                write(depth, `Pour ${node.variable} de ${node.startValue} à ${node.endValue}` +
+                // المتغيرات المستعملة في حدود الحلقة صحيحة أيضاً
+                (`${node.startValue} ${node.endValue} ${node.stepValue}`.match(/[A-Za-z_\u0600-\u06FF][\w\u0600-\u06FF]*/g) || [])
+                    .filter(v => !/^(sqrt|ent|mod|div)$/i.test(v))
+                    .forEach(v => declare(v, "Entier"));
+                write(depth, `Pour ${node.variable} ← ${node.startValue} à ${node.endValue}` +
                     `${step === 1 ? "" : ` (pas = ${step})`} Faire`);
                 emit(body, new Set([...stops, id]), depth + 1);
                 write(depth, "FinPour;");
@@ -200,7 +205,7 @@ function buildAlgorithm() {
                     write(depth, `Lire(${names.join(", ")});`);
                 }
             } else if (node.type === "process") {
-                const match = node.text.match(/^\s*([\w\u0600-\u06FF]+)\s*(?:←|:=|=)\s*(.+)$/);
+                const match = node.text.match(/^\s*([\w\u0600-\u06FF]+)\s*(?:←|<-|:=|=)\s*(.+?);*\s*$/);
                 if (!match) fail("اكتب العملية بالشكل: B = A * 2", node);
                 declare(match[1], /^["']/.test(match[2].trim()) ? "Chaîne de caractères" : "Réel");
                 integersIn(match[2]);
