@@ -21,7 +21,7 @@ const FR = {
     "خطوة واحدة": "Pas à pas", "تنفيذ": "Exécuter", "إيقاف": "Arrêter",
     "ابدأ بإنشاء مخططك الانسيابي": "Créez votre organigramme", "أضف شكلاً من القائمة الجانبية": "Ajoutez une forme depuis le menu",
     "نتائج التنفيذ": "Résultats", "مسح النتائج": "Effacer", "ستظهر هنا قيم المتغيرات ورسائل الإخراج أثناء تنفيذ المخطط.": "Les variables et les sorties s'affichent ici pendant l'exécution.",
-    "اختر أي شكل لتعديل محتواه من لوحة الخصائص.": "Sélectionnez une forme pour modifier son contenu.",
+    "انقر مرتين على أي شكل لتعديل محتواه.": "Double-cliquez sur une forme pour modifier son contenu.",
     "خصائص العنصر": "Propriétés", "اختر عنصراً من مساحة الرسم لعرض خصائصه.": "Sélectionnez une forme pour voir ses propriétés.",
     "نوع العملية": "Type d'opération", "إدخال": "Entrée (Lire)", "إخراج": "Sortie (Écrire)", "المحتوى": "Contenu",
     "اكتب المحتوى هنا...": "Saisissez le contenu...", "💡 ملاحظة: رموز المقارنة": "💡 Opérateurs de comparaison",
