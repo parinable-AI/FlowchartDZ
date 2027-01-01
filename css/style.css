@@ -261,3 +261,6 @@ html[dir="ltr"] #fcOutput .output-line{text-align:left}
 #editIoBox label{display:block}
 #editModal .symbol-bar{flex-wrap:wrap}
 .node{touch-action:none}
+
+/* في الهاتف لا تظهر بطاقة الخصائص: الكتابة بالنقر المزدوج */
+@media (max-width:768px){.properties{display:none!important}}
